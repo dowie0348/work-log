@@ -1324,18 +1324,22 @@
     // ==================== YEAR HEADER & SWITCHER ====================
     
     // ==================== WEEKLY PLAN (주간학습안내 / 주안) ====================
+    function toDateStr(d) {
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
     function getMondayOf(dateStr) {
       const d = new Date(dateStr + 'T00:00:00');
       const day = d.getDay();
       const diff = day === 0 ? -6 : 1 - day;
       d.setDate(d.getDate() + diff);
-      return d.toISOString().slice(0, 10);
+      return toDateStr(d);
     }
 
     function addDays(dateStr, n) {
       const d = new Date(dateStr + 'T00:00:00');
       d.setDate(d.getDate() + n);
-      return d.toISOString().slice(0, 10);
+      return toDateStr(d);
     }
 
     function getOrCreateWeeklyPlan(mondayStr) {
