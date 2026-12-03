@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>청호 3-1 올인원 업무 허브 · Enterprise Edition</title>
+  <title>목포청호초 3-1 업무 허브</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
@@ -215,7 +215,7 @@
             <i data-lucide="calendar-plus" class="w-5 h-5"></i>
           </span>
           <div>
-            <h3 class="font-bold text-slate-900 text-base">새 학년도 시작 (만년형 이월)</h3>
+            <h3 class="font-bold text-slate-900 text-base">새 학년도 시작</h3>
             <p class="text-xs text-slate-500">기존 학년도 기록은 보존되고 새 학년도가 생성됩니다.</p>
           </div>
         </div>
@@ -292,7 +292,7 @@
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 id="header-app-title" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">청호 3-1 올인원 업무 허브</h1>
+            <h1 id="header-app-title" class="text-base sm:text-lg font-extrabold text-slate-900 tracking-tight">목포청호초 3-1 업무 허브</h1>
             <span id="header-role-badge" class="hidden sm:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-200/60">담임 · 정보교육부장</span>
           </div>
           <p class="text-xs text-slate-500 flex items-center gap-2 mt-0.5">
@@ -324,7 +324,7 @@
       <!-- Perpetual Year Switcher + Utility Actions -->
       <div class="flex items-center gap-2">
         <div class="flex items-center bg-slate-100/90 border border-slate-200/80 rounded-xl p-0.5">
-          <select id="year-selector" title="학년도 선택 (만년형)" class="bg-transparent pl-2.5 pr-1 py-1.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"></select>
+          <select id="year-selector" title="학년도 선택" class="bg-transparent pl-2.5 pr-1 py-1.5 text-xs font-bold text-slate-800 focus:outline-none cursor-pointer"></select>
           <button id="btn-open-new-year" title="새 학년도 시작" class="motion-press px-2 py-1 rounded-lg bg-white text-blue-600 hover:bg-blue-50 text-xs font-bold shadow-2xs border border-slate-200/60 flex items-center gap-1">
             <i data-lucide="plus" class="w-3.5 h-3.5"></i>
             <span class="hidden sm:inline">새 학년도</span>
@@ -350,32 +350,26 @@
     <!-- ==================== TAB 1: WORK DASHBOARD ==================== -->
     <section id="tab-dashboard" class="space-y-6 animate-enter">
 
-      <!-- Enterprise Hero Command Strip -->
-      <div class="hero-command rounded-3xl p-5 sm:p-6 text-white shadow-xl">
-        <div class="relative z-10 flex flex-wrap items-center justify-between gap-5">
+      <!-- Today summary -->
+      <div class="hero-command rounded-3xl p-5 sm:p-6 text-white shadow-lg">
+        <div class="relative z-10 flex flex-wrap items-end justify-between gap-5">
           <div class="space-y-1.5">
             <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-semibold text-sky-200">
-              <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-              <span id="hero-year-pill">2026학년도 목포청호초 3-1 · 만년형 워크스페이스</span>
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span id="hero-year-pill">2026학년도 목포청호초 3-1</span>
             </div>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">메신저 업무 인박스 & 오늘의 우선순위</h2>
-            <p class="text-xs sm:text-sm text-slate-300">화면 어디서나 <kbd class="px-1.5 py-0.5 rounded bg-white/15 border border-white/20 font-mono text-[11px]">Ctrl+V</kbd> 로 메신저 캡처를 붙여넣고 바로 투두·링크를 정리하세요.</p>
+            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">오늘의 업무</h2>
+            <p id="hero-summary" class="text-xs sm:text-sm text-slate-300">할 일과 마감을 한눈에 확인하세요.</p>
           </div>
 
-          <div class="flex items-center gap-5">
-            <!-- SVG Progress Ring -->
-            <div class="flex items-center gap-3.5 bg-white/10 border border-white/15 rounded-2xl px-4 py-3 backdrop-blur-md">
-              <div class="relative w-12 h-12 flex items-center justify-center">
-                <svg class="w-12 h-12 -rotate-90" viewBox="0 0 44 44">
-                  <circle cx="22" cy="22" r="18" fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="4" />
-                  <circle id="hero-ring-circle" cx="22" cy="22" r="18" fill="none" stroke="#38bdf8" stroke-width="4" stroke-linecap="round" stroke-dasharray="113.1" stroke-dashoffset="113.1" class="ring-progress" />
-                </svg>
-                <span id="hero-ring-pct" class="absolute text-[11px] font-extrabold text-white">0%</span>
-              </div>
-              <div>
-                <p class="text-[11px] text-slate-300 font-medium">업무 처리율</p>
-                <p id="hero-ring-counts" class="text-sm font-bold text-white">0 / 0 완료</p>
-              </div>
+          <div class="flex items-stretch gap-2.5 w-full sm:w-auto">
+            <div class="flex-1 sm:flex-none bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 backdrop-blur-md">
+              <p class="text-[11px] text-slate-300 font-medium">남은 할 일</p>
+              <p id="hero-active-count" class="text-lg font-extrabold leading-tight">0건</p>
+            </div>
+            <div class="flex-1 sm:flex-none bg-white/10 border border-white/15 rounded-2xl px-4 py-2.5 backdrop-blur-md">
+              <p class="text-[11px] text-slate-300 font-medium">가장 가까운 마감</p>
+              <p id="hero-next-due" class="text-sm font-bold leading-tight">-</p>
             </div>
           </div>
         </div>
@@ -467,8 +461,7 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2 pt-1">
-            <button type="button" id="btn-analyze-sample" class="text-xs font-semibold text-slate-500 hover:text-blue-600 underline underline-offset-4">예시 메신저 문구 넣기</button>
+          <div class="flex items-center justify-end gap-2 pt-1">
             <button type="button" id="btn-analyze-submit" class="motion-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold hover:opacity-95 shadow-md shadow-blue-500/20">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
               <span>할 일 분석 & 캡처 저장</span>
@@ -522,18 +515,39 @@
               <i data-lucide="bookmark" class="w-4 h-4 text-blue-600"></i>
               자주 쓰는 학교 시스템 · 시트 바로가기
             </h3>
-            <div class="grid grid-cols-2 gap-2.5 mt-2.5">
+            <div class="grid grid-cols-2 gap-2 mt-2.5">
               <a href="https://docs.google.com/spreadsheets/d/131MUXgv3gWpeu6qHGuZz7SULJLEvgybIR3K3sld6CHM/edit" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
                 <span class="text-base">📊</span> 2026 청호 3-1 시트
               </a>
               <a href="https://docs.google.com/spreadsheets/d/1FLelBhe_4kBl-vy-Id9vl9O4plsUDnfiX9en_iM-DGk/edit" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
                 <span class="text-base">🗂️</span> 정보부 업무 흐름도
               </a>
+              <a href="http://mokpocheongho.es.jne.kr" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                <span class="text-base">🏫</span> 청호초 홈페이지
+              </a>
               <a href="http://tims.jne.go.kr/" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
                 <span class="text-base">🛠️</span> TIMS 기기수리
               </a>
-              <a href="https://mokpocheongho.jge.es.kr/mokpocheongho_es/main.do" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
-                <span class="text-base">🏫</span> 청호초 홈페이지
+              <a href="https://padlet.com/jetida/3-1-41lec52ie5ibbh1e" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                <span class="text-base">🖼️</span> 패들렛 3-1 성장기록
+              </a>
+              <a href="https://padlet.com/jetida/26-31-2-3yni43q3iixvtovp" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                <span class="text-base">📚</span> 패들렛 2학기 학급운영
+              </a>
+              <a href="https://padlet.com/jetida/padlet-s025hzecghd2tdbwy8nt" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                <span class="text-base">🌱</span> 단단경영 패들렛
+              </a>
+              <a href="https://www.clboard.co.kr/board/46026/75061" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                <span class="text-base">📋</span> 클래스보드 수수빈빈쌤
+              </a>
+              <a href="https://samboard.vivasam.com/board?brdId=brd-0S4NE7EQP15W3" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                <span class="text-base">📝</span> 비상 샘보드
+              </a>
+              <a href="https://www.hiclass.net/main/clazzes/558798b7-2dff-4e75-b4c9-36d0c3d20ddb" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                <span class="text-base">💬</span> 하이클래스 3-1
+              </a>
+              <a href="https://nudgeflow.co.kr" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                <span class="text-base">🌿</span> 넛지 평어·행발
               </a>
             </div>
           </div>
@@ -543,13 +557,16 @@
               <i data-lucide="notebook-tabs" class="w-4 h-4 text-purple-600"></i>
               내 Gemini 업무 노트북
             </h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">2026 정보계 업무를 기능별 8개로 나눈 노트북입니다 (괄호는 등록/원본).</p>
             <div class="flex flex-wrap gap-1.5 mt-2">
-              <a href="https://gemini.google.com/notebook/0a414b73-941c-4609-a485-e6381960f2a2" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">📱 정보계 업무 (77)</a>
-              <a href="https://gemini.google.com/notebook/7e430d12-8720-45f6-a480-9c85972762a0" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">🛡️ 개인정보 보호 (17)</a>
-              <a href="https://gemini.google.com/notebook/36370bb0-8511-4cd9-9c5a-74daff96ca51" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">📊 정보공시 (13)</a>
-              <a href="https://gemini.google.com/notebook/217c4b68-e487-4d6f-8d69-67bde0e1742f" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">💻 종합·보안감사 (17)</a>
-              <a href="https://gemini.google.com/notebook/fd7ae207-c7eb-48f9-82eb-2aaba8c2b9ae" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">📋 SW 심의 (5)</a>
-              <a href="https://gemini.google.com/notebook/cec14c5b-acd4-4a40-8391-22b1783441f6" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-blue-50 text-blue-700 hover:bg-blue-100 text-xs font-semibold">🧮 3학년 2학기 교육과정</a>
+              <a href="https://gemini.google.com/notebook/7e430d12-8720-45f6-a480-9c85972762a0?authuser=1" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">🛡️ 개인정보 보호 (17/28)</a>
+              <a href="https://gemini.google.com/notebook/fd7ae207-c7eb-48f9-82eb-2aaba8c2b9ae?authuser=1" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">📋 SW 심의 (5/5)</a>
+              <a href="https://gemini.google.com/notebook/4c9f3fd7-29b5-400d-a88c-02cc8a8a716d?authuser=1" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">🏫 나이스·교무 (1/4)</a>
+              <a href="https://gemini.google.com/notebook/f00ee89e-fd1e-4f9d-84bd-bc9e355b4cb2?authuser=1" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">📱 미디어·과의존 (4/4)</a>
+              <a href="https://gemini.google.com/notebook/da0e0b8e-f59b-47fe-92f1-164c8f4fe805?authuser=1" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">🔐 보안조치 권고 (2/7)</a>
+              <a href="https://gemini.google.com/notebook/36370bb0-8511-4cd9-9c5a-74daff96ca51?authuser=1" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">📊 정보공시·관리 (13/14)</a>
+              <a href="https://gemini.google.com/notebook/d9b45934-3541-4ffb-9898-7615ac0eb990?authuser=1" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">💻 정보보안·인프라 (8/10)</a>
+              <a href="https://gemini.google.com/notebook/8adb5070-a252-44c6-a82b-14ff07f95c51?authuser=1" target="_blank" rel="noopener noreferrer" class="motion-press px-2.5 py-1.5 rounded-xl bg-purple-50 text-purple-700 hover:bg-purple-100 text-xs font-semibold">🗃️ 행정 일반·기타 (4/7)</a>
             </div>
           </div>
         </div>
@@ -569,7 +586,7 @@
           <button data-subtab="yearly" class="class-subtab motion-press px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-100 text-slate-600 hover:bg-slate-200">🗓️ 연간일정·협의록</button>
         </div>
         <div class="flex items-center gap-2 text-xs text-slate-600 bg-indigo-50/70 px-3.5 py-1.5 rounded-xl border border-indigo-100">
-          <span id="class-banner-info" class="font-bold text-indigo-800">목포청호초 3-1 (18명)</span>
+          <span id="class-banner-info" class="font-bold text-indigo-800">목포청호초 3-1 (19명)</span>
           <span class="text-indigo-300">|</span>
           <span id="class-banner-slogan" class="font-medium text-indigo-700">"스스로 노력합니다 / 넌 좋은 사람이야"</span>
         </div>
@@ -921,15 +938,17 @@
       <!-- Budget Categories + Chart -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div class="lg:col-span-7 bento-surface motion-card rounded-3xl p-5 space-y-4">
-          <div class="flex items-center justify-between">
-            <h3 class="text-base font-bold text-slate-900">비목별 예산 현황 (업무예산 · 학급예산)</h3>
-            <div class="flex gap-1 bg-slate-100 p-1 rounded-xl text-xs">
-              <button data-bscope="all" class="bscope-btn motion-press px-3 py-1 rounded-lg bg-white font-semibold shadow-2xs">전체</button>
-              <button data-bscope="업무예산" class="bscope-btn motion-press px-3 py-1 rounded-lg text-slate-600">업무예산</button>
-              <button data-bscope="학급예산" class="bscope-btn motion-press px-3 py-1 rounded-lg text-slate-600">학급예산</button>
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">비목별 예산 현황</h3>
+              <p class="text-[11px] text-slate-500 mt-0.5">2026학년도 업무예산 4개 비목 · 12월 2일 시트 기준</p>
             </div>
+            <a href="https://docs.google.com/spreadsheets/d/131MUXgv3gWpeu6qHGuZz7SULJLEvgybIR3K3sld6CHM/edit" target="_blank" rel="noopener noreferrer" class="motion-press inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-[11px] font-semibold text-slate-600 hover:bg-slate-50 whitespace-nowrap">
+              <i data-lucide="external-link" class="w-3 h-3"></i> 시트 열기
+            </a>
           </div>
           <div id="budget-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          <p class="text-[11px] text-slate-500 leading-relaxed">비목 예산은 학급운영비 752,000원 · 자율연수비 200,000원 · 정보부 500,000원 · 독서인문 500,000원입니다. 지출 내역은 <strong>업무예산💰</strong> 탭과 같고, 1월 예시 데이터인 학급예산💰은 합산하지 않습니다.</p>
         </div>
 
         <div class="lg:col-span-5 bento-surface motion-card rounded-3xl p-5 flex flex-col">
@@ -991,7 +1010,7 @@
 
   <script>
     // ==================== PERPETUAL MULTI-YEAR DATA ENGINE ====================
-    const STORAGE_KEY = 'cheongho_perpetual_hub_v2';
+    const STORAGE_KEY = 'cheongho_work_hub_v3';
 
     function getTodayStr() {
       const now = new Date();
@@ -1043,7 +1062,7 @@
       ['수학', '사회', '국어', '국어', '수학'],
       ['사회', '과학', '수학', '사회', '영어'],
       ['도덕', '음악', '음악', '미술', '창체'],
-      ['미술', '', '', '', '']
+      ['', '', '', '미술', '']
     ];
 
     const DEFAULT_STUDENTS_2026 = [
@@ -1064,7 +1083,8 @@
       { no: 16, name: '이지완', phone: '', allergy: '', note: '', math1: '', math2Avg: '-', perfDone: 0 },
       { no: 17, name: '정선우', phone: '', allergy: '', note: '', math1: '', math2Avg: '-', perfDone: 0 },
       { no: 18, name: '정하준', phone: '', allergy: '', note: '', math1: '', math2Avg: '-', perfDone: 0 },
-      { no: 19, name: '최지원', phone: '', allergy: '', note: '', math1: '', math2Avg: '-', perfDone: 0 }
+      { no: 19, name: '최지원', phone: '', allergy: '', note: '', math1: '', math2Avg: '-', perfDone: 0 },
+      { no: 21, name: '박성빈', phone: '', allergy: '', note: '', math1: '', math2Avg: '-', perfDone: 0 }
     ];
 
     const DEFAULT_YEARLY_EVENTS_2026 = [
@@ -1089,6 +1109,18 @@
         },
         timetable: JSON.parse(JSON.stringify(DEFAULT_TIMETABLE)),
         todos: [
+          {
+            id: 'todo_init_0',
+            title: '창의융합교육원 영재 시험 감독 (08:30 대강당 집결)',
+            dueDate: '2026-12-05',
+            category: '행정',
+            priority: '긴급',
+            done: false,
+            link: '',
+            linkLabel: '',
+            captureId: null,
+            memo: '종료 시각 미정 · 같은 날 16:00 결혼식은 축의만'
+          },
           {
             id: 'todo_init_1',
             title: '12월 사이버보안 진단의 날 내PC지키미 100점 점검 및 일지 작성',
@@ -1134,15 +1166,7 @@
           { id: 'info_4', text: '스쿨넷 5단계 통신망 구축 및 보안강화 권고 체크리스트 확인', done: false },
           { id: 'info_5', text: '개인정보 유출 대비 고유식별정보 암호화 점검 및 조치', done: false }
         ],
-        journalEntries: {
-          [getTodayStr()]: {
-            attendanceChecked: false,
-            attendanceNote: '전원 등교 확인',
-            eventText: '1·2교시 과학 실험 수업',
-            todosText: '메신저 공지 확인 및 주간 알림장',
-            memo: '만년형 올인원 업무 허브 세팅 완료'
-          }
-        },
+        journalEntries: {},
         weeklyPlans: {
           '2026-11-30': {
             weekNum: 16,
@@ -1178,30 +1202,44 @@
           { id: 'meet_2', date: '2026-12-02', type: '학년협의회', title: '2학기 교육과정 되돌아보기 및 학기말 평가 일정 조율', done: false }
         ],
         budgetCategories: [
-          { id: '업무_학급운영비', scope: '업무예산', name: '학급운영비(업무)', allocated: 752000 },
+          { id: '업무_학급운영비', scope: '업무예산', name: '학급운영비', allocated: 752000 },
           { id: '업무_자율연수비', scope: '업무예산', name: '자율연수비', allocated: 200000 },
           { id: '업무_정보부', scope: '업무예산', name: '정보부', allocated: 500000 },
-          { id: '업무_독서인문', scope: '업무예산', name: '독서인문', allocated: 500000 },
-          { id: '학급_학급운영비', scope: '학급예산', name: '학급운영비(학급)', allocated: 200000 },
-          { id: '학급_학급환경비', scope: '학급예산', name: '학급환경비', allocated: 100000 },
-          { id: '학급_학습준비물', scope: '학급예산', name: '학습준비물', allocated: 500000 }
+          { id: '업무_독서인문', scope: '업무예산', name: '독서인문', allocated: 500000 }
         ],
         transactions: [
           { id: 'tx_1', date: '2026-03-22', catId: '업무_학급운영비', item: '학급간식', price: 4480, qty: 1, vendor: '롯데슈퍼', received: true, receipt: true },
           { id: 'tx_2', date: '2026-03-22', catId: '업무_학급운영비', item: '피구공', price: 52000, qty: 1, vendor: '티처몰', received: true, receipt: true },
           { id: 'tx_3', date: '2026-03-22', catId: '업무_학급운영비', item: '태블릿 수납 트롤리', price: 16720, qty: 1, vendor: '쿠팡', received: true, receipt: true },
           { id: 'tx_4', date: '2026-03-22', catId: '업무_학급운영비', item: '학급 간식', price: 79860, qty: 1, vendor: '쿠팡', received: true, receipt: true },
-          { id: 'tx_5', date: '2026-03-30', catId: '업무_학급운영비', item: '학급 굿즈', price: 61000, qty: 1, vendor: '네이버페이', received: true, receipt: true },
-          { id: 'tx_6', date: '2026-05-06', catId: '업무_독서인문', item: '도서진열대', price: 37800, qty: 1, vendor: '쿠팡', received: true, receipt: true },
-          { id: 'tx_7', date: '2026-05-25', catId: '업무_독서인문', item: '온책읽기·독서환경·책방 물품 등', price: 453900, qty: 1, vendor: '쿠팡/아이스크림몰', received: true, receipt: true },
-          { id: 'tx_8', date: '2026-06-04', catId: '업무_학급운영비', item: '힐링수다날 운영 물품', price: 168950, qty: 1, vendor: '쿠팡', received: true, receipt: true },
-          { id: 'tx_9', date: '2026-07-04', catId: '업무_자율연수비', item: '온라인 노릿말싸미 연수', price: 25000, qty: 1, vendor: '쌤동네', received: true, receipt: true },
-          { id: 'tx_10', date: '2026-07-06', catId: '업무_자율연수비', item: '교사의 경제적 여유', price: 50000, qty: 1, vendor: '쌤동네', received: true, receipt: true },
-          { id: 'tx_11', date: '2026-10-10', catId: '업무_학급운영비', item: '힐링수다날 및 보드게임 정리', price: 138140, qty: 1, vendor: '쿠팡/다이소', received: true, receipt: true },
-          { id: 'tx_12', date: '2026-10-30', catId: '업무_자율연수비', item: '학급경영 도서 세트', price: 55620, qty: 1, vendor: 'yes24', received: true, receipt: true },
-          { id: 'tx_13', date: '2026-01-11', catId: '학급_학급운영비', item: '반티', price: 9000, qty: 16, vendor: '온라인', received: false, receipt: false },
-          { id: 'tx_14', date: '2026-01-03', catId: '학급_학습준비물', item: '색연필', price: 2000, qty: 1, vendor: '문구점', received: false, receipt: false },
-          { id: 'tx_15', date: '2026-05-05', catId: '학급_학급운영비', item: '풀과 가위', price: 3000, qty: 1, vendor: '문구점', received: false, receipt: false }
+          { id: 'tx_5', date: '2026-03-27', catId: '업무_학급운영비', item: '생일파티 물품', price: 13000, qty: 1, vendor: '다이소', received: true, receipt: true },
+          { id: 'tx_6', date: '2026-03-30', catId: '업무_학급운영비', item: '학급 굿즈', price: 61000, qty: 1, vendor: '네이버페이', received: true, receipt: true },
+          { id: 'tx_7', date: '2026-04-01', catId: '업무_학급운영비', item: '스프링 안테나 집게 머리핀', price: 10990, qty: 1, vendor: '쿠팡', received: true, receipt: true },
+          { id: 'tx_8', date: '2026-04-07', catId: '업무_학급운영비', item: '연필 교정기', price: 6900, qty: 1, vendor: '쿠팡', received: true, receipt: true },
+          { id: 'tx_9', date: '2026-04-12', catId: '업무_학급운영비', item: '원고지', price: 6200, qty: 1, vendor: '쿠팡', received: true, receipt: true },
+          { id: 'tx_10', date: '2026-05-06', catId: '업무_독서인문', item: '도서진열대', price: 37800, qty: 1, vendor: '페이퍼팝', received: true, receipt: false },
+          { id: 'tx_11', date: '2026-05-25', catId: '업무_독서인문', item: '온책읽기 물품', price: 86310, qty: 1, vendor: '쿠팡', received: true, receipt: false },
+          { id: 'tx_12', date: '2026-05-25', catId: '업무_독서인문', item: '독서 환경 조성 물품', price: 66280, qty: 1, vendor: '쿠팡', received: true, receipt: false },
+          { id: 'tx_13', date: '2026-05-25', catId: '업무_독서인문', item: '독서기록장 보관함', price: 18800, qty: 1, vendor: '쿠팡', received: true, receipt: false },
+          { id: 'tx_14', date: '2026-05-25', catId: '업무_독서인문', item: '독후활동 기록', price: 52000, qty: 1, vendor: '티처몰', received: true, receipt: false },
+          { id: 'tx_15', date: '2026-05-25', catId: '업무_독서인문', item: '책방 운영 물품', price: 173000, qty: 1, vendor: '아이스크림몰', received: true, receipt: false },
+          { id: 'tx_16', date: '2026-06-04', catId: '업무_독서인문', item: '도서 구입', price: 57510, qty: 1, vendor: 'yes24', received: true, receipt: false },
+          { id: 'tx_17', date: '2026-06-04', catId: '업무_학급운영비', item: '힐링수다날 운영 물품', price: 168950, qty: 1, vendor: '쿠팡', received: true, receipt: true },
+          { id: 'tx_18', date: '2026-06-11', catId: '업무_학급운영비', item: '학급 간식(페레로로쉐)', price: 35610, qty: 1, vendor: '쿠팡', received: true, receipt: true },
+          { id: 'tx_19', date: '2026-06-18', catId: '업무_학급운영비', item: '학급 간식(몽쉘)', price: 33960, qty: 1, vendor: '쿠팡', received: true, receipt: true },
+          { id: 'tx_20', date: '2026-06-24', catId: '업무_학급운영비', item: '학급 간식(카스타드)', price: 5400, qty: 1, vendor: '쿠팡', received: true, receipt: true },
+          { id: 'tx_21', date: '2026-07-04', catId: '업무_자율연수비', item: '온라인 노릿말싸미(7.24.~)', price: 25000, qty: 1, vendor: '쌤동네', received: false, receipt: false },
+          { id: 'tx_22', date: '2026-07-06', catId: '업무_자율연수비', item: '교사의 경제적 여유(7.27.)', price: 50000, qty: 1, vendor: '쌤동네', received: false, receipt: false },
+          { id: 'tx_23', date: '2026-05-01', catId: '업무_자율연수비', item: 'Google AI Plus(6회)', price: 44625, qty: 1, vendor: 'Google', received: false, receipt: true },
+          { id: 'tx_24', date: '2026-11-02', catId: '업무_자율연수비', item: 'ChatGPT Plus', price: 29000, qty: 1, vendor: 'OpenAI', received: false, receipt: true },
+          { id: 'tx_25', date: '2026-11-27', catId: '업무_자율연수비', item: '나만 알고 싶은 NotebookLM 활용 노하우', price: 30000, qty: 1, vendor: '티처빌', received: false, receipt: true },
+          { id: 'tx_26', date: '2026-11-27', catId: '업무_자율연수비', item: '교사를 지키는 단단한 생활지도', price: 18000, qty: 1, vendor: '예스24', received: false, receipt: true },
+          { id: 'tx_27', date: '2026-10-10', catId: '업무_학급운영비', item: '보드게임 정리 용품', price: 11000, qty: 1, vendor: '다이소', received: true, receipt: true },
+          { id: 'tx_28', date: '2026-10-10', catId: '업무_학급운영비', item: '힐링수다날 운영 물품', price: 127140, qty: 1, vendor: '쿠팡', received: true, receipt: true },
+          { id: 'tx_29', date: '2026-11-18', catId: '업무_학급운영비', item: '교실 환경 구성(학예회)', price: 16000, qty: 1, vendor: '다이소', received: true, receipt: true },
+          { id: 'tx_30', date: '2026-11-19', catId: '업무_학급운영비', item: '교실 환경 구성(학예회)', price: 10500, qty: 1, vendor: '', received: true, receipt: false },
+          { id: 'tx_31', date: '2026-11-30', catId: '업무_학급운영비', item: '디지털 카메라', price: 31980, qty: 1, vendor: '쿠팡', received: false, receipt: false },
+          { id: 'tx_32', date: '2026-12-01', catId: '업무_학급운영비', item: 'AA건전지', price: 5390, qty: 1, vendor: '쿠팡', received: false, receipt: false }
         ]
       };
     }
@@ -1443,9 +1481,9 @@
           return `<option value="${y}" ${y === rootState.activeYear ? 'selected' : ''}>${y}학년도 (${ym.className})</option>`;
         }).join('');
 
-      document.getElementById('header-app-title').textContent = `${m.school} ${m.className} 올인원 업무 허브`;
+      document.getElementById('header-app-title').textContent = `${m.school} ${m.className} 업무 허브`;
       document.getElementById('header-role-badge').textContent = m.role;
-      document.getElementById('hero-year-pill').textContent = `${m.year}학년도 ${m.school} ${m.className} · 만년형 워크스페이스`;
+      document.getElementById('hero-year-pill').textContent = `${m.year}학년도 ${m.school} ${m.className}`;
       document.getElementById('class-banner-info').textContent = `${m.school} ${m.className} (${state.students.length}명)`;
       document.getElementById('class-banner-slogan').textContent = `"${m.slogan}"`;
       document.getElementById('yearly-label').textContent = `${m.year}학년도`;
@@ -1562,10 +1600,23 @@
       const pct = totalCount > 0 ? Math.round((doneCount / totalCount) * 100) : 0;
 
       document.getElementById('nav-todo-badge').textContent = activeCount;
-      document.getElementById('hero-ring-pct').textContent = `${pct}%`;
-      document.getElementById('hero-ring-counts').textContent = `${doneCount} / ${totalCount} 완료`;
-      const circumference = 113.1;
-      document.getElementById('hero-ring-circle').style.strokeDashoffset = circumference - (circumference * pct) / 100;
+      document.getElementById('hero-active-count').textContent = `${activeCount}건`;
+
+      const activeTodos = state.todos.filter(t => !t.done);
+      const todayStr = getTodayStr();
+      const weekEnd = addDays(todayStr, 7);
+      const dueToday = activeTodos.filter(t => t.dueDate === todayStr).length;
+      const dueSoon = activeTodos.filter(t => t.dueDate && t.dueDate > todayStr && t.dueDate <= weekEnd).length;
+      document.getElementById('hero-summary').textContent = `오늘 마감 ${dueToday}건 · 7일 내 마감 ${dueSoon}건`;
+
+      const nextTodo = activeTodos.filter(t => t.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate))[0];
+      if (nextTodo) {
+        const diff = Math.round((new Date(nextTodo.dueDate + 'T00:00:00') - new Date(todayStr + 'T00:00:00')) / 86400000);
+        const dLabel = diff > 0 ? `D-${diff}` : diff === 0 ? '오늘' : `D+${Math.abs(diff)}`;
+        document.getElementById('hero-next-due').textContent = `${nextTodo.dueDate.slice(5).replace('-', '/')} · ${dLabel}`;
+      } else {
+        document.getElementById('hero-next-due').textContent = '없음';
+      }
 
       let filtered = state.todos.filter(t => {
         if (currentTodoFilter === 'active') return !t.done;
@@ -2007,11 +2058,9 @@
           if (currentTab === 'budget') renderBudget();
           if (currentTab === 'classlog') {
             loadJournalForm();
-      renderWeeklyPlan();
             renderWeeklyPlan();
             renderObservations();
             renderStudents();
-      renderAssessments();
             renderAssessments();
             renderYearlyAndMeetings();
           }
@@ -2167,12 +2216,6 @@
             break;
           }
         }
-      });
-
-      document.getElementById('btn-analyze-sample').addEventListener('click', () => {
-        document.getElementById('messenger-raw-text').value =
-          '안녕하세요 선생님~ 정보부 안내입니다.\n1. 12월 5일까지 각 교실 스마트기기 충전함 수량 확인 부탁드립니다.\n2. 긴급: 교육용 소프트웨어 추가 신청은 아래 링크에 입력해 주세요. https://docs.google.com/spreadsheets';
-        document.getElementById('messenger-title-input').value = '메신저_정보부_스마트기기_SW안내';
       });
 
       document.getElementById('btn-analyze-submit').addEventListener('click', () => {
@@ -2584,16 +2627,6 @@
         }
       });
 
-      document.querySelectorAll('.bscope-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          currentBudgetScope = btn.dataset.bscope;
-          document.querySelectorAll('.bscope-btn').forEach(b => {
-            b.className = 'bscope-btn motion-press px-3 py-1 rounded-lg text-slate-600';
-          });
-          btn.className = 'bscope-btn motion-press px-3 py-1 rounded-lg bg-white font-semibold shadow-2xs';
-          renderBudget();
-        });
-      });
       document.getElementById('tx-filter-cat').addEventListener('change', renderBudget);
       document.getElementById('tx-filter-pending').addEventListener('change', renderBudget);
 
@@ -2664,7 +2697,7 @@
         const blob = new Blob([JSON.stringify(rootState, null, 2)], { type: 'application/json' });
         const a = document.createElement('a');
         a.href = URL.createObjectURL(blob);
-        a.download = `청호_만년형_업무허브_전체백업_${getTodayStr()}.json`;
+        a.download = `목포청호초_3-1_업무허브_백업_${getTodayStr()}.json`;
         a.click();
         showToast('전체 학년도 백업 파일을 다운로드했습니다.', 'success');
       });
