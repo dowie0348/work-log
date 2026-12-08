@@ -136,7 +136,38 @@
     /* Weekly Plan (주안) Print & Display Styles */
     .juan-table th, .juan-table td {
       border: 1px solid #cbd5e1;
+      word-break: keep-all;
+      overflow-wrap: normal;
     }
+    .juan-table .juan-label-col { min-width: 5.25rem; }
+    .juan-table .juan-memo-col { min-width: 5.75rem; }
+    .juan-wrap-field {
+      display: grid;
+      min-width: 0;
+      line-height: 1.45;
+    }
+    .juan-wrap-field > * {
+      grid-area: 1 / 1;
+      min-width: 0;
+      min-height: var(--juan-min-lines, 1.45em);
+      white-space: pre-wrap;
+      word-break: keep-all;
+      overflow-wrap: normal;
+    }
+    .juan-wrap-field textarea {
+      width: 100%;
+      resize: none;
+      overflow-y: hidden;
+      background: transparent;
+      text-align: inherit;
+    }
+    .juan-wrap-field textarea:focus-visible {
+      outline: 2px solid #2563eb;
+      outline-offset: 1px;
+      border-radius: 0.25rem;
+    }
+    .juan-wrap-copy { visibility: hidden; }
+    .juan-wrap-copy::after { content: '\200b'; }
     .subj-pe { background-color: #f3e8ff; }
     .subj-sci { background-color: #e0f2fe; }
     .subj-eng { background-color: #dcfce7; }
@@ -161,13 +192,10 @@
       .juan-hide-on-student {
         display: none !important;
       }
-      .juan-table { font-size: 11px !important; }
-      .juan-table input, .juan-table textarea {
-        border: none !important;
-        background: transparent !important;
-        padding: 0 !important;
-        resize: none !important;
-      }
+      #juan-sheet-wrap { overflow: visible; }
+      #juan-sheet-wrap .juan-table { font-size: 11px; min-width: 0; }
+      .juan-wrap-field textarea { display: none; }
+      .juan-wrap-field .juan-wrap-copy { visibility: visible; }
     }
 
   </style>
@@ -716,16 +744,20 @@
           <table class="juan-table w-full border-collapse text-xs min-w-[880px]">
             <thead>
               <tr>
-                <th class="w-24 py-2 px-2 bg-blue-100 text-slate-800 font-extrabold">인성 인사</th>
+                <th class="juan-label-col w-24 py-2 px-2 bg-blue-100 text-slate-800 font-extrabold">인성 인사</th>
                 <th colspan="5" class="py-2 px-3 bg-blue-50 text-center">
-                  <input id="juan-greeting" type="text" class="w-full text-center font-bold text-sm text-slate-900 bg-transparent focus:outline-none underline underline-offset-4" />
+                  <div class="juan-wrap-field text-center font-bold text-sm text-slate-900 underline underline-offset-4">
+                    <span class="juan-wrap-copy" aria-hidden="true"></span><textarea id="juan-greeting" aria-label="인성 인사" rows="1" wrap="soft" class="underline underline-offset-4"></textarea>
+                  </div>
                 </th>
                 <th colspan="3" class="py-2 px-2 bg-slate-50 text-[11px] font-bold text-slate-500" id="juan-school-badge">청호 3-1 주간학습안내</th>
               </tr>
               <tr>
-                <th class="py-2 px-2 bg-slate-100 text-slate-800 font-extrabold">이번 주 마음 말</th>
+                <th class="py-2 px-2 bg-slate-100 text-slate-800 font-extrabold"><span class="whitespace-nowrap">이번 주</span> <span class="whitespace-nowrap">마음 말</span></th>
                 <th colspan="8" class="py-2 px-3 bg-white text-center">
-                  <input id="juan-mindword" type="text" class="w-full text-center font-bold text-sm text-indigo-700 bg-transparent focus:outline-none" />
+                  <div class="juan-wrap-field text-center font-bold text-sm text-indigo-700">
+                    <span class="juan-wrap-copy" aria-hidden="true"></span><textarea id="juan-mindword" aria-label="이번 주 마음 말" rows="1" wrap="soft"></textarea>
+                  </div>
                 </th>
               </tr>
               <tr class="bg-rose-300/80 text-slate-900 font-extrabold">
@@ -737,7 +769,7 @@
                 <th class="py-1.5 px-2 w-[15%]">FRI</th>
                 <th class="py-1.5 px-1 w-8">SAT</th>
                 <th class="py-1.5 px-1 w-8">SUN</th>
-                <th class="py-1.5 px-2 w-[13%] juan-teacher-col">MEMO</th>
+                <th class="py-1.5 px-2 w-24 juan-memo-col juan-teacher-col">MEMO</th>
               </tr>
               <tr id="juan-dates-row" class="bg-white font-bold text-slate-800"></tr>
             </thead>
@@ -1396,6 +1428,17 @@
       return '';
     }
 
+    function renderJuanTextField(value, label, attributes, classes = '', rows = 1) {
+      const text = escapeHtml(value);
+      return `<div class="juan-wrap-field text-[11px] ${classes}"${rows === 2 ? ' style="--juan-min-lines: 2.9em"' : ''}>
+        <span class="juan-wrap-copy" aria-hidden="true">${text}</span><textarea aria-label="${label}" rows="${rows}" wrap="soft" ${attributes}>\n${text}</textarea>
+      </div>`;
+    }
+
+    function syncJuanTextField(field) {
+      field.previousElementSibling.textContent = field.value;
+    }
+
     function renderWeeklyPlan() {
       const plan = getOrCreateWeeklyPlan(currentJuanMonday);
       const mon = new Date(currentJuanMonday + 'T00:00:00');
@@ -1406,8 +1449,11 @@
       document.getElementById('juan-school-badge').textContent = `${state.meta.school} ${state.meta.className} 주간학습안내`;
       const semLabel = (mon.getMonth() + 1 >= 3 && mon.getMonth() + 1 <= 7) ? '1학기' : '2학기';
       document.getElementById('juan-semester-label').textContent = `${state.meta.year}. ${semLabel}`;
-      document.getElementById('juan-greeting').value = plan.greeting || '';
-      document.getElementById('juan-mindword').value = plan.mindWord || '';
+      for (const [id, value] of [['juan-greeting', plan.greeting], ['juan-mindword', plan.mindWord]]) {
+        const field = document.getElementById(id);
+        field.value = value || '';
+        syncJuanTextField(field);
+      }
 
       const studentMode = document.getElementById('juan-student-mode').checked;
       document.querySelectorAll('.juan-teacher-col').forEach(el => {
@@ -1439,12 +1485,12 @@
           <td class="py-2 px-2 font-bold text-slate-700 bg-slate-50 text-center">🙋‍♂️ 출결</td>
           ${dates.map((ds, i) => `
             <td class="p-1.5 ${ds === todayStr ? 'today-col' : ''}">
-              <input data-juan-arr="attendance" data-juan-idx="${i}" type="text" value="${escapeHtml(plan.attendance[i] || '')}" placeholder="출결 메모" class="w-full text-[11px] bg-transparent focus:outline-none focus:bg-white rounded px-1" />
+              ${renderJuanTextField(plan.attendance[i], `${dayNames[i]}요일 출결 메모`, `data-juan-arr="attendance" data-juan-idx="${i}" placeholder="출결 메모"`, 'px-1')}
             </td>
           `).join('')}
           <td class="bg-slate-50/40"></td><td class="bg-slate-50/40"></td>
           <td class="p-1.5 juan-teacher-col ${studentMode ? 'juan-hide-on-student' : ''}">
-            <input id="juan-memo-input" type="text" value="${escapeHtml(plan.memo || '')}" class="w-full text-[11px] bg-transparent focus:outline-none" />
+            ${renderJuanTextField(plan.memo, '주간 비고', 'id="juan-memo-input"')}
           </td>
         </tr>
       `;
@@ -1452,10 +1498,10 @@
       // TO-DO LIST Row
       rowsHtml += `
         <tr class="juan-teacher-row ${studentMode ? 'juan-hide-on-student' : ''}">
-          <td class="py-2 px-2 font-bold text-rose-700 bg-slate-50 text-center">🚩 TO-DO</td>
+          <td class="py-2 px-2 font-bold text-rose-700 bg-slate-50 text-center">🚩 <span class="whitespace-nowrap">TO-DO</span></td>
           ${dates.map((ds, i) => `
             <td class="p-1.5 align-top ${ds === todayStr ? 'today-col' : ''}">
-              <textarea data-juan-arr="todos" data-juan-idx="${i}" rows="2" placeholder="할 일..." class="w-full text-[11px] bg-transparent focus:outline-none focus:bg-white rounded px-1 resize-none">${escapeHtml(plan.todos[i] || '')}</textarea>
+              ${renderJuanTextField(plan.todos[i], `${dayNames[i]}요일 할 일`, `data-juan-arr="todos" data-juan-idx="${i}" placeholder="할 일…"`, 'px-1', 2)}
             </td>
           `).join('')}
           <td class="bg-slate-50/40"></td><td class="bg-slate-50/40"></td>
@@ -1469,7 +1515,7 @@
           <td class="py-2 px-2 font-bold text-amber-800 text-center">🎈 오늘의 행사</td>
           ${dates.map((ds, i) => `
             <td class="p-1.5 ${ds === todayStr ? 'today-col' : ''}">
-              <input data-juan-arr="events" data-juan-idx="${i}" type="text" value="${escapeHtml(plan.events[i] || '')}" placeholder="행사 입력" class="w-full text-[11px] font-medium text-center bg-transparent focus:outline-none focus:bg-white rounded px-1" />
+              ${renderJuanTextField(plan.events[i], `${dayNames[i]}요일 행사`, `data-juan-arr="events" data-juan-idx="${i}" placeholder="행사 입력"`, 'px-1 font-medium text-center')}
             </td>
           `).join('')}
           <td></td><td></td><td class="juan-teacher-col ${studentMode ? 'juan-hide-on-student' : ''}"></td>
@@ -1489,8 +1535,8 @@
               return `
                 <td class="p-1.5 ${bgClass} align-middle">
                   <div class="flex items-center gap-1">
-                    <input data-juan-p="${p}" data-juan-d="${d}" data-juan-f="s" type="text" value="${escapeHtml(cell.s)}" placeholder="과목" class="w-10 text-center font-bold text-slate-800 bg-transparent focus:outline-none focus:bg-white rounded text-[11px]" />
-                    <input data-juan-p="${p}" data-juan-d="${d}" data-juan-f="t" type="text" value="${escapeHtml(cell.t)}" placeholder="학습 주제" class="flex-1 min-w-0 text-center text-slate-700 bg-transparent focus:outline-none focus:bg-white rounded text-[11px]" />
+                    ${renderJuanTextField(cell.s, `${dayNames[d]}요일 ${p + 1}교시 과목`, `data-juan-p="${p}" data-juan-d="${d}" data-juan-f="s" placeholder="과목"`, 'w-11 shrink-0 text-center font-bold text-slate-800')}
+                    ${renderJuanTextField(cell.t, `${dayNames[d]}요일 ${p + 1}교시 학습 주제`, `data-juan-p="${p}" data-juan-d="${d}" data-juan-f="t" placeholder="학습 주제"`, 'flex-1 text-center text-slate-700')}
                   </div>
                 </td>
               `;
@@ -2600,6 +2646,9 @@
       document.getElementById('journal-date-picker').addEventListener('change', loadJournalForm);
 
       // Weekly Plan (주안) Events
+      document.querySelector('.juan-table').addEventListener('input', (e) => {
+        if (e.target.matches('.juan-wrap-field textarea')) syncJuanTextField(e.target);
+      });
       document.getElementById('btn-juan-prev').addEventListener('click', () => {
         currentJuanMonday = addDays(currentJuanMonday, -7);
         renderWeeklyPlan();
