@@ -429,24 +429,25 @@
               </span>
               <div>
                 <h3 class="text-sm font-bold text-slate-900">메신저 캡처 · 링크 스마트 등록기</h3>
-                <p class="text-xs text-slate-500">이미지/텍스트/URL을 자동 분류해 투두와 보관함에 동시 저장합니다.</p>
+                <p class="text-xs text-slate-600">공문에서 요청한 행동만 골라요. 저장하기 전에 할 일을 검토할 수 있어요.</p>
               </div>
             </div>
           </div>
 
           <!-- Image Dropzone -->
-          <div id="capture-dropzone" class="border-2 border-dashed border-slate-300/90 rounded-2xl p-4 text-center cursor-pointer transition-all hover:border-blue-400 hover:bg-blue-50/40">
+          <div id="capture-dropzone" class="relative border-2 border-dashed border-slate-300/90 rounded-2xl p-4 text-center cursor-pointer transition-colors hover:border-blue-400 hover:bg-blue-50/40">
             <input id="capture-file-input" type="file" accept="image/*" class="hidden" />
+            <button type="button" aria-label="캡처 이미지 선택" class="absolute inset-0 z-10 rounded-2xl focus-visible:ring-2 focus-visible:ring-blue-500"></button>
             <div id="capture-preview-empty" class="py-3 flex flex-col items-center gap-1.5">
               <div class="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center text-slate-500">
                 <i data-lucide="image-plus" class="w-5 h-5"></i>
               </div>
               <p class="text-xs font-semibold text-slate-700">메신저 캡처 이미지를 드래그, 클릭 또는 Ctrl+V 붙여넣기</p>
-              <p class="text-[11px] text-slate-400">이미지 없이 텍스트/링크만 넣어도 투두리스트에 등록됩니다.</p>
+              <p class="text-[11px] text-slate-500">캡처에서 복사한 OCR 텍스트는 아래에 붙여넣어 주세요.</p>
             </div>
             <div id="capture-preview-filled" class="hidden relative">
               <img id="capture-preview-img" src="" alt="미리보기" class="max-h-44 mx-auto rounded-xl border border-slate-200 object-contain" />
-              <button type="button" id="btn-clear-preview" class="motion-press absolute top-1.5 right-1.5 p-1.5 rounded-full bg-slate-900/75 text-white hover:bg-slate-900">
+              <button type="button" id="btn-clear-preview" aria-label="첨부한 캡처 제거" class="motion-press absolute z-20 top-1.5 right-1.5 p-1.5 rounded-full bg-slate-900/75 text-white hover:bg-slate-900 focus-visible:ring-2 focus-visible:ring-blue-500">
                 <i data-lucide="x" class="w-3.5 h-3.5"></i>
               </button>
             </div>
@@ -454,19 +455,31 @@
 
           <!-- Text & Link Input -->
           <div class="space-y-2.5">
-            <textarea id="messenger-raw-text" rows="4" placeholder="학교 메신저 내용이나 공문 안내를 붙여넣으세요.&#10;예) 1. 12월 5일까지 내PC지키미 100점 점검 완료 부탁드립니다.&#10;2. https://tims.jne.go.kr 에 수리 요청 등록해 주세요." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none bg-slate-50/40"></textarea>
+            <label for="messenger-raw-text" class="block text-xs font-semibold text-slate-700">공문 원문 또는 OCR 텍스트</label>
+            <textarea id="messenger-raw-text" rows="4" placeholder="예: 점검표를 작성·점검한 뒤 2026년 12월 15일까지 제출해 주세요." class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-slate-50/40"></textarea>
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <input id="messenger-link-input" type="url" placeholder="추가 바로가기 링크 (선택)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
-              <input id="messenger-title-input" type="text" placeholder="캡처 제목/메모 (비우면 자동 생성)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="messenger-link-input" type="url" aria-label="보관용 링크" placeholder="보관용 링크 (선택)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <input id="messenger-title-input" type="text" aria-label="보관 제목" placeholder="보관 제목 (선택)" class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-blue-500" />
             </div>
           </div>
 
           <div class="flex items-center justify-end gap-2 pt-1">
             <button type="button" id="btn-analyze-submit" class="motion-press inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-xs sm:text-sm font-semibold hover:opacity-95 shadow-md shadow-blue-500/20">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
-              <span>할 일 분석 & 캡처 저장</span>
+              <span>할 일 미리보기</span>
             </button>
           </div>
+
+          <form id="messenger-review" aria-labelledby="messenger-review-title" class="hidden space-y-3 rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+            <h4 id="messenger-review-title" tabindex="-1" class="scroll-mt-52 text-sm font-bold text-slate-900">저장 전 검토</h4>
+            <p id="messenger-review-status" role="status" class="text-xs leading-relaxed text-slate-700"></p>
+            <div id="messenger-review-items" class="space-y-2"></div>
+            <p id="messenger-review-error" role="alert" class="text-xs text-rose-700"></p>
+            <div class="flex flex-wrap justify-end gap-2">
+              <button type="button" id="btn-cancel-messenger-review" class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:ring-2 focus-visible:ring-blue-500">취소</button>
+              <button type="submit" id="btn-save-messenger-review" class="rounded-xl bg-blue-700 px-3 py-2 text-xs font-semibold text-white hover:bg-blue-800 focus-visible:ring-2 focus-visible:ring-blue-500"></button>
+            </div>
+          </form>
         </div>
 
         <!-- Right: Messenger Capture Archive -->
@@ -510,23 +523,19 @@
         </div>
 
         <div class="lg:col-span-5 bento-surface motion-card rounded-3xl p-5 flex flex-col gap-4">
-          <div>
-            <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-              <i data-lucide="bookmark" class="w-4 h-4 text-blue-600"></i>
+          <section aria-labelledby="school-shortcuts-title" class="[word-break:keep-all] [overflow-wrap:anywhere] [&_a:focus-visible]:ring-2 [&_a:focus-visible]:ring-blue-600">
+            <h3 id="school-shortcuts-title" class="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="bookmark" aria-hidden="true" class="w-4 h-4 shrink-0 text-blue-600"></i>
               자주 쓰는 학교 시스템 · 시트 바로가기
             </h3>
-            <div class="grid grid-cols-2 gap-2 mt-2.5">
+            <div class="mt-3.5">
+              <h4 class="mb-2 text-xs font-bold text-blue-800">학급</h4>
+              <div class="grid grid-cols-2 gap-2">
               <a href="https://docs.google.com/spreadsheets/d/131MUXgv3gWpeu6qHGuZz7SULJLEvgybIR3K3sld6CHM/edit" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
                 <span class="text-base">📊</span> 2026 청호 3-1 시트
               </a>
-              <a href="https://docs.google.com/spreadsheets/d/1FLelBhe_4kBl-vy-Id9vl9O4plsUDnfiX9en_iM-DGk/edit" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
-                <span class="text-base">🗂️</span> 정보부 업무 흐름도
-              </a>
-              <a href="http://mokpocheongho.es.jne.kr" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
-                <span class="text-base">🏫</span> 청호초 홈페이지
-              </a>
-              <a href="http://tims.jne.go.kr/" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
-                <span class="text-base">🛠️</span> TIMS 기기수리
+              <a href="https://www.basics.go.kr/" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                <span aria-hidden="true" class="text-base">🎯</span> 기초학력지원포털
               </a>
               <a href="https://padlet.com/jetida/3-1-41lec52ie5ibbh1e" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
                 <span class="text-base">🖼️</span> 패들렛 3-1 성장기록
@@ -549,8 +558,23 @@
               <a href="https://nudgeflow.co.kr" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
                 <span class="text-base">🌿</span> 넛지 평어·행발
               </a>
+              </div>
             </div>
-          </div>
+            <div class="mt-3.5 border-t border-slate-200 pt-3">
+              <h4 class="mb-2 text-xs font-bold text-slate-700">업무</h4>
+              <div class="grid grid-cols-2 gap-2">
+                <a href="https://docs.google.com/spreadsheets/d/1FLelBhe_4kBl-vy-Id9vl9O4plsUDnfiX9en_iM-DGk/edit" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                  <span aria-hidden="true" class="text-base">🗂️</span> 정보부 업무 흐름도
+                </a>
+                <a href="http://mokpocheongho.es.jne.kr" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                  <span aria-hidden="true" class="text-base">🏫</span> 청호초 홈페이지
+                </a>
+                <a href="http://tims.jne.go.kr/" target="_blank" rel="noopener noreferrer" class="motion-press flex items-center gap-2 p-2.5 rounded-2xl border border-slate-200/80 bg-slate-50/50 hover:border-blue-300 hover:bg-blue-50/60 transition text-xs font-semibold text-slate-700">
+                  <span aria-hidden="true" class="text-base">🛠️</span> TIMS 기기수리
+                </a>
+              </div>
+            </div>
+          </section>
 
           <div>
             <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
@@ -1256,6 +1280,9 @@
     let currentJuanMonday = '2026-11-30';
     let currentBudgetScope = 'all';
     let pendingCaptureImage = null;
+    let captureReadVersion = 0;
+    let captureLoading = false;
+    let messengerDraft = null;
     let budgetChartInstance = null;
     let confirmCallback = null;
 
@@ -1281,8 +1308,10 @@
       try {
         rootState.years[rootState.activeYear] = state;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(rootState));
+        return true;
       } catch (e) {
         console.warn('localStorage save skipped');
+        return false;
       }
     }
 
@@ -1505,59 +1534,324 @@
     }
 
     // ==================== MESSENGER SMART PARSER ====================
-    function parseMessengerText(rawText, manualLink, manualTitle) {
-      const lines = rawText.split(/\n+/).map(l => l.trim()).filter(Boolean);
-      const urlRegex = /(https?:\/\/[^\s]+)/gi;
-      const allUrls = rawText.match(urlRegex) || [];
-      const primaryLink = (manualLink || allUrls[0] || '').trim();
-      const baseYear = state.meta.year || String(new Date().getFullYear());
+    const MESSENGER_ACTION = '(?:제출|확인|신청|회신|참석|작성|점검|등록|기안|보고|제공|전달|안내|검토|수정|입력|업로드|공유|준비|발송|제작|수합|제외|배부|실시|이수|시청|응답|참여|완료|결재|협조)';
+    const MESSENGER_REQUEST = new RegExp(MESSENGER_ACTION + '\\s*(?:해\\s*|하여\\s*|하기를?\\s*|을\\s*|를\\s*|해\\s*주실\\s*것을\\s*)?(?:주시기\\s*(?:바랍니다|바람|부탁드립니다)|주십시오|주시면\\s*(?:감사하겠습니다|좋겠습니다)|주세요|주셔야\\s*합니다|바랍니다|바람|부탁(?:드립니다|드려요)?|해야\\s*(?:합니다|해요|함|됩니다)|할\\s*것|할\\s*수\\s*있도록\\s*협조\\s*바랍니다|하시기\\s*(?:바랍니다|바람)|하십시오|하세요|하시길\\s*바랍니다|요망|요청(?:드립니다|합니다)|하시도록\\s*부탁드립니다|이\\s*필수(?:입니다)?)(?=$|[\\s.,!?)”])');
+    const MESSENGER_BARE_ACTION = new RegExp(MESSENGER_ACTION + '[.!]?$');
+    const MESSENGER_ACTION_CHAIN = new RegExp(MESSENGER_ACTION + '(?:\\s*[·ㆍ→]\\s*' + MESSENGER_ACTION + ')+[.!]?$');
+    const MESSENGER_DATE = '(?:(?:\\d{4}\\s*년\\s*)?\\d{1,2}\\s*월\\s*\\d{1,2}\\s*일|(?:\\d{4}\\s*[./-]\\s*)?\\d{1,2}\\s*[./-]\\s*\\d{1,2}\\.?)(?:\\s*\\([월화수목금토일](?:요일)?\\))?';
+    const MESSENGER_CLOCK = '(?:(?:(?:오전|오후)\\s*)?\\d{1,2}\\s*(?::\\s*\\d{2}|시(?:\\s*\\d{1,2}\\s*분)?))';
+    const MESSENGER_URL = /https?:\/\/[^\s<>'"“”\]\u3000]+/gi;
+    const MESSENGER_FIELDS = /^(?:(제출|신청|회신|등록|접수|응답)\s*)?(마감(?:\s*(?:일시|일|기한))?|기한|기간|일시|시간|일정|담당(?:\s*자)?|(?:참석|참가|신청|제출|안내|교육|연수)?\s*대상(?:자)?|장소|준비물|(?:제출|신청|회신|등록|응답|참석|접속)?\s*(?:링크|주소|URL))\s*[:：]\s*(.*)$/i;
+    const MESSENGER_INFO = /^(?:(?:\[|【)?(?:제\s*목|수신|발신|참조|관련|근거|배경|목적|개요|담당\s*부서|문의(?:처|사항)?|연락처|전화|팩스|전자우편|이메일|주소|붙임|첨부(?:\s*파일)?|자료|참고(?:\s*(?:사항|자료))?|유의\s*사항|예시|비고|끝)(?:\s*[:：.]|\s*$|[\]】])|(?:안녕하십니까|안녕하세요|감사합니다|수고하십니다|귀\s*(?:기관|교)의\s*무궁한))/;
+    const MESSENGER_LIST = /^(?:(\d{1,2})\s*[.)]\s*|([가-힣])\s*[.)]\s*|[-*•★◎○◦▪※□■]\s*)/;
+    const MESSENGER_DOTTED_WRAP = /^\d{1,2}\s*\.\s*\d{1,2}(?!\d)(?:\s*\.(?!\s*\d{1,2}\s*[.(])|\s*(?:\(|까지|$))/;
 
-      function detectCategory(text) {
-        if (/정보공시|개인정보|보안|내pc지키미|팀즈|tims|나이스|neis|소프트웨어|스마트기기|와이파이|cctv/i.test(text)) return '정보부';
-        if (/학급|출결|알림장|가정통신문|상담|수행평가|단원평가|생일|간식|준비물/i.test(text)) return '학급';
-        if (/기안|예산|결재|협의회|연수|감사|공문|제출/i.test(text)) return '행정';
-        return '정보부';
+    function messengerLink(value) {
+      try {
+        const url = new URL(value);
+        return /^https?:$/.test(url.protocol) && !url.username && !url.password ? value : '';
+      } catch { return ''; }
+    }
+
+    function messengerLinks(text) {
+      return [...new Set((text.match(MESSENGER_URL) || []).map(value => {
+        let link = value.replace(/[.,!?;,，。]+$/, '');
+        while (link.endsWith(')') && link.split(')').length > link.split('(').length) link = link.slice(0, -1);
+        return messengerLink(link);
+      }).filter(Boolean))];
+    }
+
+    function messengerCalendarDate(text) {
+      const parts = text.match(/(?<!\d)(\d{4})\s*[년./-]\s*(\d{1,2})\s*[월./-]\s*(\d{1,2})(?!\d)/);
+      if (!parts) return '';
+      const iso = `${parts[1]}-${parts[2].padStart(2, '0')}-${parts[3].padStart(2, '0')}`;
+      const date = new Date(iso + 'T00:00:00Z');
+      return !isNaN(date.getTime()) && date.toISOString().startsWith(iso + 'T') ? iso : '';
+    }
+
+    function parseMessengerText(rawText, role = '') {
+      const blocks = [];
+      let body = '';
+      let listed = false;
+      let actionSection = false;
+      let referenceSection = false;
+      let scope = 0;
+      function flush() {
+        if (body) blocks.push({ text: body, listed, actionSection, scope });
+        body = '';
+        listed = false;
       }
-
-      function detectDueDate(text) {
-        const m1 = text.match(/(\d{1,2})월\s*(\d{1,2})일/);
-        if (m1) return `${baseYear}-${String(m1[1]).padStart(2, '0')}-${String(m1[2]).padStart(2, '0')}`;
-        const m2 = text.match(/(\d{1,2})\.(\d{1,2})\.?/);
-        if (m2 && Number(m2[1]) >= 1 && Number(m2[1]) <= 12 && Number(m2[2]) <= 31) {
-          return `${baseYear}-${String(m2[1]).padStart(2, '0')}-${String(m2[2]).padStart(2, '0')}`;
+      for (const raw of rawText.normalize('NFC').split(/\r?\n/)) {
+        const line = raw.replace(/\s+/g, ' ').trim();
+        if (!line) { if (/[.!?]$/.test(body)) flush(); continue; }
+        const wrappedDate = MESSENGER_DOTTED_WRAP.test(line) || /\b\d{4}\.(?:\s*\d{1,2}\.)?$/.test(body) && /^\d{1,2}\.(?!\d)/.test(line);
+        const marker = wrappedDate ? null : line.match(MESSENGER_LIST);
+        const text = marker ? line.slice(marker[0].length).trim() : line;
+        if (!text) continue;
+        if (marker?.[1] && marker[0].includes('.')) { referenceSection = false; actionSection = false; }
+        if (/^(?:\[|【)?(?:(?:행정\s*)?협조\s*사항|요청\s*사항|조치\s*사항|제출\s*요청|해야\s*할\s*일)\s*(?:[\]】:：]|$)/.test(text)) {
+          flush(); scope++; actionSection = true; referenceSection = false;
+          const rest = text.replace(/^[^:：]*[:：]\s*/, '');
+          if (rest === text || !rest) continue;
+          body = rest;
+          continue;
         }
-        return getTodayStr();
+        const field = text.match(MESSENGER_FIELDS);
+        if (referenceSection) continue;
+        if (!field && (MESSENGER_INFO.test(text) || /^(?:[\[【].+[\]】]|.{1,80}\s(?:운영\s*계획|실시\s*계획|참여\s*안내|제출\s*안내|일정\s*안내|신청\s*안내|안내문|안내|현황))$/.test(text))) {
+          flush(); scope++;
+          if (/^(?:\[|【)?(?:참고(?:\s*(?:사항|자료))?|유의\s*사항|붙임|첨부(?:\s*파일)?|예시|비고)\s*(?:[\]】:：.]\s*)?$/.test(text)) referenceSection = true;
+          continue;
+        }
+        if (field) {
+          flush();
+          blocks.push({ field, scope });
+          continue;
+        }
+        const previousField = !body && !marker && blocks.at(-1)?.field;
+        if (previousField && !previousField[3] && !MESSENGER_REQUEST.test(text) && !MESSENGER_BARE_ACTION.test(text)) {
+          previousField[3] = text;
+          continue;
+        }
+        // A soft OCR wrap is not an item boundary, including wraps before a date or request verb.
+        // A finished request may still have a trailing place or other explicit detail; those fields are handled above.
+        const finishedRequest = body.match(MESSENGER_REQUEST);
+        if (marker || /(?:다|요|람|함|것|음)[.!?]$|(?:안내드립니다|안내입니다|참고용입니다|시행합니다|운영합니다|추진합니다|개최합니다)[.!?]?$/.test(body)
+          || finishedRequest && finishedRequest.index + finishedRequest[0].length >= body.replace(/[.!?]$/, '').length) flush();
+        if (!body) listed = !!marker;
+        body = (body ? body + ' ' : '') + text;
       }
+      flush();
 
-      function detectPriority(text) {
-        return /긴급|필수|오늘|즉시|벌금|감사|마감/i.test(text) ? '긴급' : '보통';
-      }
-
-      const actionLines = lines.filter(l => /^(\d+[\.\)]|[-*•★◎])/.test(l) || /까지|부탁|확인|제출|등록|점검|기안|신청/.test(l));
-      const targets = actionLines.length > 0 ? actionLines : (lines.length > 0 ? [lines[0]] : [manualTitle || '메신저 캡처 확인']);
-
-      return targets.slice(0, 5).map(line => {
-        const cleanTitle = line.replace(/^(\d+[\.\)]|[-*•★◎])\s*/, '').replace(urlRegex, '').trim() || manualTitle || '메신저 전달 업무';
-        const lineUrls = line.match(urlRegex);
-        const link = (lineUrls && lineUrls[0]) || primaryLink;
-        return {
-          title: cleanTitle.slice(0, 90),
-          dueDate: detectDueDate(line + ' ' + rawText),
-          category: detectCategory(line + ' ' + rawText),
-          priority: detectPriority(line),
-          link: link,
-          linkLabel: link ? '바로가기' : ''
-        };
+      const tasks = [];
+      const source = '(?:' + MESSENGER_DATE + '(?:\\s*' + MESSENGER_CLOCK + ')?|' + MESSENGER_CLOCK + '|오늘|내일|당일|이번\\s*주\\s*[월화수목금토일]요일)';
+      const until = new RegExp('(?<![\\d./-])(' + source + ')\\s*까지');
+      const time = new RegExp('(?<![\\d./-])(' + MESSENGER_DATE + '(?:\\s*' + MESSENGER_CLOCK + ')?|' + MESSENGER_CLOCK + ')');
+      const dateOnly = new RegExp('^\\s*(' + MESSENGER_DATE + '(?:\\s*' + MESSENGER_CLOCK + ')?)\\s*(?:까지)?\\s*[.!]?\\s*$');
+      blocks.forEach((block, index) => {
+        if (!block.text) return;
+        // Split real sentence endings, not abbreviations, decimal dates, bullets, or wrapped OCR lines.
+        const sentences = block.text.split(/(?<=(?:다|요|람|것|함|음)[.!?])\s+(?=[가-힣])/);
+        for (const text of sentences) {
+          if (/^(?:참고(?:로)?[,:：]?\s|예를\s*들어|다만\s*별도\s*조치)|(?:하지\s*않아도|하지\s*마(?:세요|십시오|시기)|할\s*필요(?:는|가)?\s*(?:없|없음)|제출\s*불필요|별도\s*(?:제출|작업|조치)\s*(?:없|불필요))/.test(text)) continue;
+          const direct = MESSENGER_REQUEST.test(text) && !/(?:라고|라는|라며|란)\s*(?:안내|공지|문구|사례|설명|알림|요청)/.test(text);
+          const compact = (block.actionSection || block.listed && (until.test(text) || /[을를]\s/.test(text)) || MESSENGER_ACTION_CHAIN.test(text) && (block.listed || /[을를]\s/.test(text)))
+            && MESSENGER_BARE_ACTION.test(text) && !/^(?:신청|제출|회신|참석|확인|점검|등록|작성)[.!]?$/.test(text);
+          if (!direct && !compact) continue;
+          // Parenthetical or comma-delimited labels carry explicit details within this request.
+          const inlineFields = {};
+          let actionText = text.replace(/\(([^()]*[:：][^()]*)\)|[,;]\s*([^,;]+[:：][^,;]+)/g, (whole, paren, tail) => {
+            const values = (paren || tail).split(/\s*[,;]\s*/).map(value => value.match(MESSENGER_FIELDS));
+            if (values.some(value => !value || MESSENGER_REQUEST.test(value[3]))) return whole;
+            values.forEach(([, prefix, label, value]) => { inlineFields[(prefix || '') + label.replace(/\s/g, '')] = value; });
+            return '';
+          });
+          if (direct && !MESSENGER_REQUEST.test(actionText)) actionText = text;
+          const sourceAssignee = actionText.match(/^(?:(?:각\s*)?[^,.:]{0,20}?(?:담당자|담당\s*교사|담임(?:교사)?|부장|교직원|선생님|학생|학부모|교장|교감|행정실장)(?:은|는|께서는|께서))(?=\s|$)/)?.[0].replace(/(?:께서는|께서|은|는)$/, '') || '';
+          const assignee = inlineFields['담당자'] || inlineFields['담당'] || sourceAssignee;
+          const otherRole = assignee.match(/^(?:각\s*)?(?:학생|학부모|교장|교감|행정실장)(?=\s|$)/)?.[0];
+          if (otherRole && !role.includes(otherRole.trim().replace(/^각\s*/, ''))) continue;
+          const links = messengerLinks(actionText + ' ' + Object.entries(inlineFields).filter(([key]) => /링크|URL/i.test(key)).map(([, value]) => value).join(' '));
+          const title = actionText.replace(MESSENGER_URL, '').replace(/\(\s*\)/g, '').replace(/\s+/g, ' ').trim();
+          if (!title) continue;
+          const labeled = re => Object.entries(inlineFields).find(([key]) => re.test(key))?.[1] || '';
+          const deadline = labeled(/마감|기한/) || actionText.match(until)?.[1] || '';
+          const eventTime = labeled(/^(일시|시간|일정)$/) || (!deadline && /참석|참여|방문/.test(actionText) ? actionText.match(time)?.[1] || '' : '');
+          tasks.push({ index, scope: block.scope, text, title, deadline, eventTime, assignee, target: labeled(/대상/), place: labeled(/^장소$/), materials: labeled(/^준비물$/), links });
+        }
       });
+
+      // Standalone fields belong to their nearby request, not every task in the document.
+      const details = new Map();
+      blocks.forEach(({ field, scope }, index) => {
+        if (!field || !field[3]) return;
+        const [, action, label, value] = field;
+        const candidates = tasks.filter(task => task.scope === scope && (!action || task.text.includes(action) || action === '접수' && task.text.includes('신청')));
+        const before = candidates.filter(task => task.index < index).at(-1);
+        const after = candidates.find(task => task.index > index);
+        let owner = before || after;
+        // Between two requests, an action-neutral date/link is ambiguous unless it is adjacent to just one.
+        if (before && after && (/마감|기한|일시|시간|일정|기간|링크|주소|URL/i.test(label) || action)) {
+          if (index - before.index === after.index - index) return;
+          owner = index - before.index < after.index - index ? before : after;
+        }
+        if (!owner || tasks.filter(task => task.index === owner.index).length !== 1) return;
+        const fieldKey = /마감|기한/.test(label) || /기간/.test(label) && action ? 'deadline' : /^(일시|시간|일정)$/.test(label) ? 'eventTime'
+          : /담당/.test(label) ? 'assignee' : /대상/.test(label) ? 'target' : /장소/.test(label) ? 'place'
+            : /준비물/.test(label) ? 'materials' : /링크|주소|URL/i.test(label) ? 'links' : '';
+        if (!fieldKey || /^주소$/.test(label) && !action || fieldKey === 'eventTime' && !/참석|참여|방문/.test(owner.text)) return;
+        if (!details.has(owner)) details.set(owner, {});
+        const entry = details.get(owner);
+        (entry[fieldKey] ||= []).push(value);
+      });
+
+      const seen = new Map();
+      const result = [];
+      for (const task of tasks) {
+        const extra = details.get(task) || {};
+        for (const key of ['deadline', 'eventTime', 'assignee', 'target', 'place', 'materials']) {
+          const values = [...new Set(extra[key] || [])];
+          if (!task[key] && values.length === 1) task[key] = values[0];
+        }
+        const deadlineMatch = task.deadline.match(until) || task.deadline.match(dateOnly);
+        const dueDate = deadlineMatch ? messengerCalendarDate(deadlineMatch[1]) : '';
+        const links = [...new Set([...task.links, ...(extra.links || []).flatMap(messengerLinks)])];
+        const link = links.length === 1 ? links[0] : '';
+        const fields = { dueDate, eventTime: task.eventTime, assignee: task.assignee, target: task.target, place: task.place, materials: task.materials, link, deadline: task.deadline };
+        const key = task.title.replace(/[.!?]/g, '').replace(/\s+/g, '');
+        const repeats = seen.get(key) || [];
+        const duplicate = repeats.find(previous => Object.entries(fields).every(([field, value]) => !value || !previous[field] || previous[field] === value));
+        if (duplicate) {
+          for (const [field, value] of Object.entries(fields)) if (value && !duplicate[field]) duplicate[field] = value;
+          continue;
+        }
+        const category = /정보공시|개인정보|보안|내pc지키미|팀즈|tims|나이스|neis|소프트웨어|스마트기기|와이파이|cctv/i.test(task.text) ? '정보부'
+          : /학급|출결|알림장|가정통신문|상담|수행평가|단원평가|생일|간식/i.test(task.text) ? '학급'
+            : /기안|예산|결재|협의회|연수|감사|공문|제출/.test(task.text) ? '행정' : '정보부';
+        const candidate = { title: task.title, ...fields, category, priority: /긴급|즉시/.test(task.text) ? '긴급' : '보통' };
+        repeats.push(candidate);
+        seen.set(key, repeats);
+        result.push(candidate);
+      }
+      return result;
+    }
+
+    // ==================== MESSENGER REVIEW ====================
+    const MESSENGER_REVIEW_FIELDS = [
+      ['title', '할 일', 'text'], ['dueDate', '마감일', 'date'], ['deadline', '마감(원문)', 'text'],
+      ['eventTime', '일시', 'text'], ['assignee', '담당자', 'text'], ['target', '대상', 'text'],
+      ['place', '장소', 'text'], ['materials', '준비물', 'text'], ['link', '할 일 링크', 'url']
+    ];
+
+    function closeMessengerReview(focus = false) {
+      messengerDraft = null;
+      const review = document.getElementById('messenger-review');
+      review.classList.add('hidden');
+      document.getElementById('messenger-review-items').replaceChildren();
+      document.getElementById('messenger-review-error').textContent = '';
+      if (focus) document.getElementById('btn-analyze-submit').focus();
+    }
+
+    function updateMessengerReviewStatus() {
+      const count = messengerDraft.tasks.length;
+      document.getElementById('messenger-review-status').textContent = count
+        ? `할 일 ${count}건을 찾았어요. 내용을 수정하거나 제외한 뒤 저장해 주세요.`
+        : '추출된 할 일이 없습니다. 투두를 추가하지 않고 원문만 보관할 수 있어요.';
+      document.getElementById('btn-save-messenger-review').textContent = count ? `할 일 ${count}건과 원문 저장` : '보관함에만 저장';
+    }
+
+    function openMessengerReview() {
+      if (captureLoading) {
+        showToast('캡처가 준비된 뒤 다시 눌러 주세요.', 'warn');
+        return;
+      }
+      const rawText = document.getElementById('messenger-raw-text').value;
+      const linkInput = document.getElementById('messenger-link-input');
+      const manualLink = linkInput.value.trim();
+      const manualTitle = document.getElementById('messenger-title-input').value.trim();
+      linkInput.setCustomValidity(manualLink && !messengerLink(manualLink) ? 'http:// 또는 https://로 시작하는 링크를 입력해 주세요.' : '');
+      if (!linkInput.reportValidity()) return;
+      if (!rawText.trim() && !pendingCaptureImage && !manualLink) {
+        showToast('캡처 이미지나 메신저 내용, 링크 중 하나를 입력해 주세요.', 'warn');
+        return;
+      }
+      // Do not overwrite edits if the review button is pressed again without a source change.
+      if (messengerDraft?.yearState === state) {
+        document.getElementById('messenger-review-title').focus();
+        return;
+      }
+      const archiveTitle = rawText.split(/\r?\n/).map(line => line.trim()).find(Boolean)?.replace(/^제\s*목\s*[:：]\s*/, '');
+      messengerDraft = {
+        yearState: state, rawText, imageDataUrl: pendingCaptureImage,
+        title: manualTitle || archiveTitle?.slice(0, 48) || (pendingCaptureImage ? '메신저 캡처' : '메신저 링크'),
+        link: manualLink || messengerLinks(rawText)[0] || '',
+        tasks: parseMessengerText(rawText, state.meta.role).map((task, key) => ({ ...task, key }))
+      };
+      document.getElementById('messenger-review-items').innerHTML = messengerDraft.tasks.map(task => `
+        <fieldset data-messenger-task="${task.key}" class="min-w-0 rounded-xl border border-slate-200 bg-white px-3 pb-3">
+          <legend class="px-1 text-xs font-semibold text-slate-700">할 일 ${task.key + 1}</legend>
+          <div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            ${MESSENGER_REVIEW_FIELDS.map(([name, label, type]) => `
+              <label class="min-w-0 space-y-1 text-xs font-medium text-slate-700 ${name === 'title' || name === 'link' ? 'sm:col-span-2' : ''}">
+                <span>${label}${name === 'title' ? ' *' : ''}</span>
+                ${name === 'title'
+                  ? `<textarea name="title" rows="2" required class="block w-full rounded-lg border border-slate-300 px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-blue-500">${escapeHtml(task.title)}</textarea>`
+                  : `<input name="${name}" type="${type}" autocomplete="off" value="${escapeHtml(task[name])}" class="block w-full min-w-0 rounded-lg border border-slate-300 px-2 py-1.5 focus-visible:ring-2 focus-visible:ring-blue-500" />`}
+              </label>`).join('')}
+          </div>
+          <div class="mt-2 flex justify-end">
+            <button type="button" data-exclude-messenger-task aria-label="할 일 ${task.key + 1} 제외" class="rounded-lg px-2 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 focus-visible:ring-2 focus-visible:ring-blue-500">이 할 일 제외</button>
+          </div>
+        </fieldset>`).join('');
+      updateMessengerReviewStatus();
+      document.getElementById('messenger-review').classList.remove('hidden');
+      const reviewTitle = document.getElementById('messenger-review-title');
+      reviewTitle.focus({ preventScroll: true });
+      reviewTitle.scrollIntoView({ block: 'start' });
+    }
+
+    function saveMessengerReview(event) {
+      event.preventDefault();
+      const draft = messengerDraft;
+      if (!draft || draft.yearState !== state) { closeMessengerReview(true); return; }
+      const fields = Array.from(event.currentTarget.querySelectorAll('[data-messenger-task]'));
+      const stamp = Date.now();
+      const captureId = 'cap_' + stamp;
+      const todos = [];
+      for (const row of fields) {
+        const original = draft.tasks.find(task => task.key === Number(row.dataset.messengerTask));
+        const values = Object.fromEntries(MESSENGER_REVIEW_FIELDS.map(([name]) => [name, row.querySelector(`[name="${name}"]`).value.trim()]));
+        const { title, dueDate, link } = values;
+        const invalid = !title ? 'title' : link && !messengerLink(link) ? 'link' : '';
+        if (invalid) {
+          const input = row.querySelector(`[name="${invalid}"]`);
+          input.setCustomValidity(invalid === 'title' ? '할 일을 입력하거나 이 항목을 제외해 주세요.' : 'http:// 또는 https://로 시작하는 링크를 입력해 주세요.');
+          input.reportValidity();
+          return;
+        }
+        // Keep the existing todo shape; additional, explicitly sourced details fit in its memo.
+        const memo = MESSENGER_REVIEW_FIELDS.filter(([name]) => !['title', 'dueDate', 'link'].includes(name) && values[name])
+          .map(([name, label]) => `${label}: ${values[name]}`).join(' · ');
+        todos.push({ id: `todo_${stamp}_${original.key}`, title, dueDate, category: original.category, priority: original.priority,
+          done: false, link, linkLabel: link ? '바로가기' : '', captureId, memo });
+      }
+      const previous = { todos: state.todos, captures: state.captures };
+      state.captures = [{ id: captureId, title: draft.title, rawText: draft.rawText || (draft.imageDataUrl ? '(이미지 캡처)' : ''),
+        imageDataUrl: draft.imageDataUrl, link: draft.link, createdAt: getTodayStr() }, ...state.captures];
+      state.todos = [...todos, ...state.todos];
+      if (!saveState()) {
+        Object.assign(state, previous);
+        document.getElementById('messenger-review-error').textContent = '저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해 주세요.';
+        return;
+      }
+      clearPendingImage();
+      ['messenger-raw-text', 'messenger-link-input', 'messenger-title-input'].forEach(id => { document.getElementById(id).value = ''; });
+      renderTodos();
+      renderCaptures();
+      document.getElementById('btn-analyze-submit').focus();
+      showToast(todos.length ? `할 일 ${todos.length}건과 원문을 저장했어요.` : '할 일은 추가하지 않고 원문만 보관했어요.', 'success');
     }
 
     // ==================== IMAGE COMPRESSION ====================
     function handleImageFile(file) {
       if (!file || !file.type.startsWith('image/')) return;
+      closeMessengerReview();
+      const version = ++captureReadVersion;
+      captureLoading = true;
+      const onError = () => {
+        if (version !== captureReadVersion) return;
+        captureLoading = false;
+        showToast('이미지를 읽지 못했어요. 다른 파일을 선택해 주세요.', 'warn');
+      };
       const reader = new FileReader();
+      reader.onerror = onError;
       reader.onload = (e) => {
+        if (version !== captureReadVersion) return;
         const img = new Image();
+        img.onerror = onError;
         img.onload = () => {
+          if (version !== captureReadVersion) return;
+          captureLoading = false;
           const maxW = 1000;
           const scale = img.width > maxW ? maxW / img.width : 1;
           const canvas = document.createElement('canvas');
@@ -1577,6 +1871,9 @@
     }
 
     function clearPendingImage() {
+      captureReadVersion++;
+      captureLoading = false;
+      closeMessengerReview();
       pendingCaptureImage = null;
       document.getElementById('capture-preview-img').src = '';
       document.getElementById('capture-preview-filled').classList.add('hidden');
@@ -1676,7 +1973,7 @@
       if (state.captures.length === 0) {
         gallery.innerHTML = `
           <div class="col-span-full py-12 text-center text-xs text-slate-400 border border-dashed border-slate-200 rounded-2xl">
-            저장된 메신저 캡처가 없습니다.<br/>왼쪽에서 이미지를 붙여넣고 '할 일 분석 & 캡처 저장'을 눌러보세요.
+            저장된 메신저 캡처가 없습니다.<br/>캡처나 원문을 넣고 ‘할 일 미리보기’를 눌러보세요.
           </div>`;
         return;
       }
@@ -2077,6 +2374,7 @@
       document.getElementById('year-selector').addEventListener('change', (e) => {
         const targetYear = e.target.value;
         if (rootState.years[targetYear]) {
+          closeMessengerReview();
           rootState.activeYear = targetYear;
           state = rootState.years[targetYear];
           saveState();
@@ -2198,7 +2496,7 @@
       const dropzone = document.getElementById('capture-dropzone');
       const fileInput = document.getElementById('capture-file-input');
       dropzone.addEventListener('click', (e) => {
-        if (!e.target.closest('#btn-clear-preview')) fileInput.click();
+        if (e.target !== fileInput && !e.target.closest('#btn-clear-preview')) fileInput.click();
       });
       fileInput.addEventListener('change', (e) => handleImageFile(e.target.files[0]));
       dropzone.addEventListener('dragover', (e) => { e.preventDefault(); dropzone.classList.add('drop-active'); });
@@ -2222,53 +2520,26 @@
         }
       });
 
-      document.getElementById('btn-analyze-submit').addEventListener('click', () => {
-        const rawText = document.getElementById('messenger-raw-text').value.trim();
-        const manualLink = document.getElementById('messenger-link-input').value.trim();
-        const manualTitle = document.getElementById('messenger-title-input').value.trim();
-
-        if (!rawText && !pendingCaptureImage && !manualLink) {
-          showToast('캡처 이미지나 메신저 내용, 링크 중 하나를 입력해 주세요.', 'warn');
-          return;
-        }
-
-        const captureId = (pendingCaptureImage || rawText) ? 'cap_' + Date.now() : null;
-        const parsedTodos = parseMessengerText(rawText, manualLink, manualTitle);
-
-        if (captureId) {
-          state.captures.unshift({
-            id: captureId,
-            title: manualTitle || parsedTodos[0].title.slice(0, 24),
-            rawText: rawText || '(이미지 캡처)',
-            imageDataUrl: pendingCaptureImage,
-            link: manualLink || parsedTodos[0].link,
-            createdAt: getTodayStr()
-          });
-        }
-
-        parsedTodos.forEach((pt, idx) => {
-          state.todos.unshift({
-            id: 'todo_' + Date.now() + '_' + idx,
-            title: pt.title,
-            dueDate: pt.dueDate,
-            category: pt.category,
-            priority: pt.priority,
-            done: false,
-            link: pt.link,
-            linkLabel: pt.linkLabel,
-            captureId: captureId,
-            memo: captureId ? '메신저 캡처/분석 자동 등록' : ''
-          });
-        });
-
-        saveState();
-        clearPendingImage();
-        document.getElementById('messenger-raw-text').value = '';
-        document.getElementById('messenger-link-input').value = '';
-        document.getElementById('messenger-title-input').value = '';
-        renderTodos();
-        renderCaptures();
-        showToast(`${parsedTodos.length}건의 할 일이 상단 투두리스트에 등록되었습니다!`, 'success');
+      document.getElementById('btn-analyze-submit').addEventListener('click', openMessengerReview);
+      ['messenger-raw-text', 'messenger-link-input', 'messenger-title-input'].forEach(id => {
+        document.getElementById(id).addEventListener('input', () => closeMessengerReview());
+      });
+      document.getElementById('btn-cancel-messenger-review').addEventListener('click', () => closeMessengerReview(true));
+      const messengerReview = document.getElementById('messenger-review');
+      messengerReview.addEventListener('input', e => {
+        e.target.setCustomValidity('');
+        document.getElementById('messenger-review-error').textContent = '';
+      });
+      messengerReview.addEventListener('submit', saveMessengerReview);
+      document.getElementById('messenger-review-items').addEventListener('click', e => {
+        const button = e.target.closest('[data-exclude-messenger-task]');
+        if (!button || !messengerDraft) return;
+        const row = button.closest('[data-messenger-task]');
+        const neighbor = row.nextElementSibling || row.previousElementSibling;
+        messengerDraft.tasks = messengerDraft.tasks.filter(task => task.key !== Number(row.dataset.messengerTask));
+        row.remove();
+        updateMessengerReviewStatus();
+        (neighbor?.querySelector('[data-exclude-messenger-task]') || document.getElementById('btn-save-messenger-review')).focus();
       });
 
       document.getElementById('capture-gallery').addEventListener('click', (e) => {
