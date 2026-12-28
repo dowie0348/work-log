@@ -3584,8 +3584,14 @@
       try {
         const sdk = await loadFirebaseSdk();
         sdk.authMod.onAuthStateChanged(sdk.auth, (user) => { void handleAuthorizedUser(user); });
-        sdk.authMod.getRedirectResult(sdk.auth).catch(error => {
-          if (error && error.code && error.code !== 'auth/no-auth-event') console.warn('redirect sign-in result error', error);
+        sdk.authMod.getRedirectResult(sdk.auth).then((result) => {
+          if (result && result.user) void handleAuthorizedUser(result.user);
+        }).catch(error => {
+          const code = error?.code || '';
+          if (code && code !== 'auth/no-auth-event') {
+            console.warn('redirect sign-in result error', error);
+            showSyncError('Google 로그인에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.' + ` (${code})`);
+          }
         });
       } catch (error) {
         console.warn('Firebase SDK unavailable; staying local-only', error);
@@ -3606,27 +3612,12 @@
         const sdk = await loadFirebaseSdk();
         const provider = new sdk.authMod.GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
-        await sdk.authMod.signInWithPopup(sdk.auth, provider);
+        // 팝업 대신 같은 탭에서 이동하는 리디렉션 방식을 씁니다. 팝업 차단·서드파티 스토리지 분할 환경에서도 안정적으로 동작합니다.
+        await sdk.authMod.signInWithRedirect(sdk.auth, provider);
       } catch (error) {
-        const code = error?.code || '';
-        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
-          try {
-            const sdk = await loadFirebaseSdk();
-            const provider = new sdk.authMod.GoogleAuthProvider();
-            provider.setCustomParameters({ prompt: 'select_account' });
-            await sdk.authMod.signInWithRedirect(sdk.auth, provider);
-            return;
-          } catch (redirectError) {
-            console.warn('redirect sign-in failed', redirectError);
-          }
-        }
-        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
-          setSyncStatus(currentSyncUser ? 'synced' : 'signed_out');
-          return;
-        }
         console.warn('Google sign-in failed', error);
         setSyncStatus(currentSyncUser ? 'error' : 'signed_out');
-        showSyncError('Google 로그인에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.' + (code ? ` (${code})` : ''));
+        showSyncError('Google 로그인에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.' + (error?.code ? ` (${error.code})` : ''));
       }
     }
 
