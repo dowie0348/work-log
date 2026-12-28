@@ -23,7 +23,7 @@ export async function readMessengerImage(image, { signal, onReading }) {
     abort = () => reject(new DOMException('OCR stopped', 'AbortError'));
     if (signal.aborted) abort();
     else signal.addEventListener('abort', abort, { once: true });
-    timer = window.setTimeout(() => reject(new Error('OCR timed out')), 60_000);
+    timer = window.setTimeout(() => reject(new Error('OCR timed out')), 120_000);
   });
   try {
     const recognition = (async () => {
