@@ -245,7 +245,7 @@
         <div id="modal-capture-text-wrap" class="md:w-72 bg-white rounded-2xl p-4 border border-slate-200/80 flex flex-col gap-2">
           <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">메신저 원문 / 메모</span>
           <p id="modal-capture-text" class="text-sm text-slate-700 whitespace-pre-wrap leading-relaxed overflow-y-auto max-h-64"></p>
-          <p class="mt-auto text-[11px] leading-relaxed text-slate-400">🔒 원본 사진은 이 브라우저에만 저장돼요.</p>
+          <p id="modal-capture-storage-note" class="mt-auto text-[11px] leading-relaxed text-slate-400">🔒 원본 사진은 Google 로그인 전에는 이 브라우저에만 저장돼요.</p>
         </div>
       </div>
     </div>
@@ -385,6 +385,32 @@
           <span class="hidden xl:inline">복원</span>
           <input id="input-import-json" type="file" accept="application/json" class="hidden" />
         </label>
+
+        <!-- Google Sign-In + Firestore real-time sync -->
+        <div id="google-sync-control" class="flex items-center gap-1.5" aria-label="Google 동기화">
+          <span id="sync-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold bg-slate-100 text-slate-600 border-slate-200">
+            <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+            <span id="sync-status-text">이 기기 전용</span>
+          </span>
+          <span id="sync-user-email" class="hidden text-[11px] font-semibold text-slate-600 max-w-[160px] truncate"></span>
+          <button id="btn-sync-login" type="button" class="motion-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-blue-200 bg-blue-50 text-xs font-semibold text-blue-700 hover:bg-blue-100">
+            <i data-lucide="cloud" class="w-3.5 h-3.5"></i>
+            <span>Google 로그인 동기화</span>
+          </button>
+          <button id="btn-sync-now" type="button" title="Google 계정으로 지금 동기화" class="hidden motion-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-50 disabled:opacity-50">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden lg:inline">지금 동기화</span>
+          </button>
+          <button id="btn-sync-logout" type="button" class="hidden motion-press inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-xs font-semibold text-slate-600 hover:bg-slate-50">
+            <span>로그아웃</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    <div id="sync-error-banner" class="hidden max-w-7xl mx-auto px-4 sm:px-6 pb-2">
+      <div class="flex items-start justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-800">
+        <p id="sync-error-text" role="alert" class="font-semibold leading-relaxed [word-break:keep-all]"></p>
+        <button id="btn-sync-error-close" type="button" aria-label="동기화 오류 알림 닫기" class="shrink-0 px-2 py-0.5 rounded-lg font-bold text-rose-700 hover:bg-rose-100">닫기</button>
       </div>
     </div>
   </header>
@@ -488,7 +514,7 @@
                 <i data-lucide="image-plus" class="w-5 h-5"></i>
               </div>
               <p class="text-xs font-semibold text-slate-700">메신저 캡처 이미지를 드래그, 클릭 또는 Ctrl+V 붙여넣기</p>
-              <p class="text-[11px] text-slate-600 [word-break:keep-all]">캡처 속 글자를 읽어 할 일 후보를 보여줘요. 이미지는 외부로 보내지 않아요.</p>
+              <p class="text-[11px] text-slate-600 [word-break:keep-all]">캡처 속 글자를 읽어 할 일 후보를 보여줘요. 이미지는 이 브라우저에서 읽고, Google 로그인 시 내 계정으로만 동기화돼요.</p>
             </div>
             <div id="capture-preview-filled" class="hidden relative">
               <img id="capture-preview-img" src="" alt="미리보기" class="max-h-44 mx-auto rounded-xl border border-slate-200 object-contain" />
@@ -546,7 +572,7 @@
             </div>
             <span id="capture-count-badge" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">0건</span>
           </div>
-          <p class="mb-2 text-[11px] leading-relaxed text-slate-500 [word-break:keep-all]">🔒 캡처 사진과 원문은 이 브라우저(IndexedDB·localStorage)에만 보관되며 외부로 전송되지 않아요. JSON 백업에는 글·할 일만 담기고 사진은 포함되지 않으니, 기기를 바꿀 때는 사진을 따로 보관해 주세요.</p>
+          <p id="capture-storage-note" class="mb-2 text-[11px] leading-relaxed text-slate-500 [word-break:keep-all]">🔒 지금은 이 브라우저(IndexedDB·localStorage)에만 보관돼요. Google 로그인 동기화를 누르면 캡처 사진과 업무 데이터가 허용된 Google 계정의 Firestore로 실시간 동기화되어 다른 기기에서도 그대로 보여요. JSON 백업에는 글·할 일만 담기고 사진은 포함되지 않아요.</p>
           <div id="capture-gallery" class="grid grid-cols-2 sm:grid-cols-3 gap-3 overflow-y-auto max-h-[340px] pr-1 scrollbar-thin"></div>
         </div>
       </div>
@@ -667,8 +693,8 @@
         </div>
       </div>
 
-      <div class="rounded-2xl border border-indigo-200/70 bg-indigo-50/60 px-4 py-2.5 text-[11px] leading-relaxed text-indigo-800 [word-break:keep-all]">
-        🔒 학생 명렬·관찰·상담·평가 기록은 서버로 전송되지 않고 <strong>이 브라우저(내 기기)에만 저장</strong>돼요. 다른 기기로 옮길 때는 상단의 <strong>JSON 백업</strong>을 이용해 주세요.
+      <div id="class-storage-note" class="rounded-2xl border border-indigo-200/70 bg-indigo-50/60 px-4 py-2.5 text-[11px] leading-relaxed text-indigo-800 [word-break:keep-all]">
+        🔒 학생 명렬·관찰·상담·평가 기록은 지금 <strong>이 브라우저(내 기기)에만 저장</strong>돼요. 상단의 <strong>Google 로그인 동기화</strong>를 켜면 허용된 Google 계정으로만 안전하게 동기화되어 다른 기기에서도 이어서 볼 수 있어요.
       </div>
 
       <!-- Subtab 1: Daily / Weekly Journal -->
@@ -1205,6 +1231,7 @@
       years: { '2026': createYear2026Data() }
     };
     let state = rootState.years['2026'];
+    let localChangeAt = 0;
 
     let currentTab = 'dashboard';
     let currentTodoFilter = 'active';
@@ -1300,6 +1327,7 @@
     }
 
     function loadState() {
+      localChangeAt = loadLocalChangeAt();
       try {
         const saved = localStorage.getItem(STORAGE_KEY);
         if (saved) {
@@ -1325,6 +1353,10 @@
       try {
         rootState.years[rootState.activeYear] = state;
         localStorage.setItem(STORAGE_KEY, JSON.stringify(rootState));
+        if (!isApplyingRemote) {
+          persistLocalChangeAt(Date.now());
+          scheduleCloudStatePush();
+        }
         return true;
       } catch (e) {
         console.warn('localStorage save skipped');
@@ -1926,11 +1958,12 @@
         document.getElementById('messenger-review-error').textContent = '저장하지 못했어요. 브라우저 저장 공간을 확인하고 다시 시도해 주세요.';
         return;
       }
-      const imageNote = draft.imageDataUrl ? (storedInDb ? ' · 원본 사진도 이 브라우저에 보관했어요.' : ' · 사진은 용량이 커서 미리보기만 저장했어요.') : '';
+      const imageNote = draft.imageDataUrl ? (storedInDb ? (syncActive && currentSyncUser ? ' · 원본 사진은 Google 계정으로도 동기화할게요.' : ' · 원본 사진도 이 브라우저에 보관했어요.') : ' · 사진은 용량이 커서 미리보기만 저장했어요.') : '';
       clearPendingImage();
       ['messenger-raw-text', 'messenger-link-input', 'messenger-title-input'].forEach(id => { document.getElementById(id).value = ''; });
       renderTodos();
       renderCaptures();
+      if (draft.imageDataUrl) queueCloudCaptureUpload(captureId);
       document.getElementById('btn-analyze-submit').focus();
       showToast((todos.length ? `할 일 ${todos.length}건과 원문을 저장했어요.` : '할 일은 추가하지 않고 원문만 보관했어요.') + imageNote, 'success');
     }
@@ -3303,7 +3336,7 @@
       modalCaptureId = captureId;
       clearModalImage();
       document.getElementById('modal-capture-title').textContent = cap.title || '메신저 캡처';
-      document.getElementById('modal-capture-date').textContent = `저장일: ${cap.createdAt}${cap.hasImage ? ' · 이 브라우저에 사진 저장됨' : ''}`;
+      document.getElementById('modal-capture-date').textContent = `저장일: ${cap.createdAt}${cap.hasImage ? (currentSyncUser ? ' · Google 계정에 동기화됨' : ' · 이 브라우저에 사진 저장됨') : ''}`;
       const linkEl = document.getElementById('modal-capture-link');
       if (cap.link) {
         linkEl.href = cap.link;
@@ -3356,7 +3389,645 @@
       if (closeModal || modalCaptureId === captureId) closeCaptureModal();
       renderCaptures();
       renderTodos();
+      if (syncActive && currentSyncUser && fbSdk) {
+        if (remoteCaptureIds) remoteCaptureIds.delete(captureId);
+        remoteCaptureDocs.delete(captureId);
+        try {
+          await fbSdk.fsMod.deleteDoc(getCaptureDocRef(captureId));
+        } catch (error) {
+          console.warn('cloud capture delete failed', error);
+          handleCloudSyncError(error);
+        }
+      }
       showToast('캡처와 저장된 원본 사진을 삭제했어요.', 'info');
+    }
+
+    // ==================== CLOUD SYNC (Google Sign-In + Firestore) ====================
+    // 지정된 Google 계정 2개만 workLogHub 컬렉션에 접근할 수 있습니다(Firestore 보안 규칙으로 강제).
+    // 로그아웃 상태에서는 기존처럼 localStorage + IndexedDB에만 저장되어 오프라인으로 동작합니다.
+    const SYNC_OWNER_KEY = 'main';
+    const SYNC_ALLOWED_EMAILS = ['dowie0348@gmail.com', 'courseofbin@gmail.com'];
+    const SYNC_TS_KEY = 'cheongho_work_hub_clean_v1_local_ts';
+    const FIREBASE_SDK_VERSION = '11.0.2';
+    const FIREBASE_CONFIG = {
+      apiKey: 'AIzaSyCTipTP7EZZfvtoB3qUw1kt-Fh7rSL_umE',
+      authDomain: 'susubinbinteacher.firebaseapp.com',
+      projectId: 'susubinbinteacher',
+      storageBucket: 'susubinbinteacher.firebasestorage.app',
+      messagingSenderId: '71394919661',
+      appId: '1:71394919661:web:279c967bb5bc9231ae78e4'
+    };
+    const SYNC_STATE_DOC_PATH = ['workLogHub', SYNC_OWNER_KEY];
+    const SYNC_MAX_CAPTURE_DATA_URL = 750000;
+    const SYNC_MAX_STATE_PAYLOAD = 850000;
+
+    const syncClientId = 'c_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+    let firebaseSdkPromise = null;
+    let fbSdk = null;
+    let currentSyncUser = null;
+    let syncActive = false;
+    let syncBootstrapped = false;
+    let syncUnsubscribers = [];
+    let syncStatus = 'signed_out';
+    let isApplyingRemote = false;
+    let pushDebounceTimer = null;
+    let pendingCloudPush = false;
+    let lastAppliedRemoteKey = '';
+    let remoteCaptureIds = null;
+    let remoteCaptureDocs = new Map();
+    const captureUploadInFlight = new Set();
+
+    function isAllowedSyncEmail(email) {
+      return SYNC_ALLOWED_EMAILS.includes(String(email || '').trim().toLowerCase());
+    }
+
+    function loadLocalChangeAt() {
+      try {
+        const raw = Number(localStorage.getItem(SYNC_TS_KEY));
+        return Number.isFinite(raw) && raw > 0 ? raw : 0;
+      } catch (error) { return 0; }
+    }
+
+    function persistLocalChangeAt(ts) {
+      localChangeAt = ts || 0;
+      try { localStorage.setItem(SYNC_TS_KEY, String(localChangeAt)); } catch (error) { /* ignore */ }
+    }
+
+    function setSyncStatus(status) {
+      syncStatus = status;
+      updateSyncUi();
+    }
+
+    function showSyncError(message) {
+      const banner = document.getElementById('sync-error-banner');
+      const text = document.getElementById('sync-error-text');
+      if (!banner || !text) return;
+      text.textContent = message;
+      banner.classList.remove('hidden');
+    }
+
+    function clearSyncError() {
+      document.getElementById('sync-error-banner')?.classList.add('hidden');
+    }
+
+    function updateSyncUi() {
+      const badge = document.getElementById('sync-status-badge');
+      const dot = document.getElementById('sync-status-dot');
+      const text = document.getElementById('sync-status-text');
+      const emailEl = document.getElementById('sync-user-email');
+      const loginBtn = document.getElementById('btn-sync-login');
+      const nowBtn = document.getElementById('btn-sync-now');
+      const logoutBtn = document.getElementById('btn-sync-logout');
+      if (!badge || !text) return;
+      const styles = {
+        signed_out: { label: '이 기기 전용', badge: 'bg-slate-100 text-slate-600 border-slate-200', dot: 'bg-slate-400' },
+        connecting: { label: '동기화 중…', badge: 'bg-sky-50 text-sky-700 border-sky-200', dot: 'bg-sky-500 animate-pulse' },
+        syncing: { label: '동기화 중…', badge: 'bg-sky-50 text-sky-700 border-sky-200', dot: 'bg-sky-500 animate-pulse' },
+        synced: { label: '동기화됨', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', dot: 'bg-emerald-500' },
+        error: { label: '동기화 확인 필요', badge: 'bg-rose-50 text-rose-700 border-rose-200', dot: 'bg-rose-500' }
+      };
+      const style = styles[syncStatus] || styles.signed_out;
+      badge.className = `inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border text-[11px] font-bold ${style.badge}`;
+      if (dot) dot.className = `w-1.5 h-1.5 rounded-full ${style.dot}`;
+      text.textContent = style.label;
+      const user = currentSyncUser;
+      if (emailEl) {
+        emailEl.textContent = user ? (user.email || '') : '';
+        emailEl.classList.toggle('hidden', !user);
+        emailEl.title = user ? `${user.email} 계정으로 동기화 중` : '';
+      }
+      loginBtn?.classList.toggle('hidden', !!user);
+      nowBtn?.classList.toggle('hidden', !user);
+      logoutBtn?.classList.toggle('hidden', !user);
+      if (nowBtn) nowBtn.disabled = syncStatus === 'connecting' || syncStatus === 'syncing';
+
+      const captureNote = document.getElementById('capture-storage-note');
+      if (captureNote) {
+        captureNote.textContent = user
+          ? '☁️ Google 계정으로 실시간 동기화 중이에요. 캡처 사진과 업무 데이터가 허용된 계정(dowie0348@gmail.com · courseofbin@gmail.com)의 Firestore에 보관되어 다른 기기에서 로그인하면 그대로 보여요. 이 브라우저에도 빠른 오프라인 캐시로 함께 저장돼요.'
+          : '🔒 지금은 이 브라우저(IndexedDB·localStorage)에만 보관돼요. Google 로그인 동기화를 누르면 캡처 사진과 업무 데이터가 허용된 Google 계정의 Firestore로 실시간 동기화되어 다른 기기에서도 그대로 보여요. JSON 백업에는 글·할 일만 담기고 사진은 포함되지 않아요.';
+      }
+      const modalNote = document.getElementById('modal-capture-storage-note');
+      if (modalNote) modalNote.textContent = user ? '☁️ 원본 사진은 이 브라우저와 Google 계정(Firestore)에 함께 저장돼요.' : '🔒 원본 사진은 Google 로그인 전에는 이 브라우저에만 저장돼요.';
+      const classNote = document.getElementById('class-storage-note');
+      if (classNote) {
+        classNote.innerHTML = user
+          ? '☁️ 학생 명렬·관찰·상담·평가 기록은 허용된 Google 계정의 Firestore로 실시간 동기화 중이에요. 이 브라우저에도 빠른 오프라인 캐시로 함께 저장돼요.'
+          : '🔒 학생 명렬·관찰·상담·평가 기록은 지금 <strong>이 브라우저(내 기기)에만 저장</strong>돼요. 상단의 <strong>Google 로그인 동기화</strong>를 켜면 허용된 Google 계정으로만 안전하게 동기화되어 다른 기기에서도 이어서 볼 수 있어요.';
+      }
+    }
+
+    function loadFirebaseSdk() {
+      if (!firebaseSdkPromise) {
+        firebaseSdkPromise = Promise.all([
+          import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-app.js`),
+          import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-auth.js`),
+          import(`https://www.gstatic.com/firebasejs/${FIREBASE_SDK_VERSION}/firebase-firestore.js`)
+        ]).then(([appMod, authMod, fsMod]) => {
+          const app = appMod.initializeApp(FIREBASE_CONFIG);
+          const auth = authMod.getAuth(app);
+          const db = fsMod.getFirestore(app);
+          fbSdk = { app, auth, db, authMod, fsMod };
+          return fbSdk;
+        }).catch(error => {
+          firebaseSdkPromise = null;
+          throw error;
+        });
+      }
+      return firebaseSdkPromise;
+    }
+
+    function detachCloudListeners() {
+      syncUnsubscribers.forEach(fn => { try { fn(); } catch (error) { /* ignore */ } });
+      syncUnsubscribers = [];
+    }
+
+    function stopCloudSync() {
+      detachCloudListeners();
+      syncActive = false;
+      syncBootstrapped = false;
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = null;
+      pendingCloudPush = false;
+      lastAppliedRemoteKey = '';
+      remoteCaptureIds = null;
+      remoteCaptureDocs = new Map();
+      captureUploadInFlight.clear();
+    }
+
+    function handleSignedOutState() {
+      stopCloudSync();
+      currentSyncUser = null;
+      setSyncStatus('signed_out');
+    }
+
+    async function handleAuthorizedUser(user) {
+      if (!user) { handleSignedOutState(); return; }
+      const email = String(user.email || '').toLowerCase();
+      if (!isAllowedSyncEmail(email) || user.emailVerified !== true) {
+        try { await fbSdk.authMod.signOut(fbSdk.auth); } catch (error) { console.warn('unauthorized sign-out failed', error); }
+        handleSignedOutState();
+        showSyncError(`허용되지 않은 Google 계정입니다${email ? ` (${email})` : ''}`);
+        showToast('허용되지 않은 Google 계정입니다', 'error');
+        return;
+      }
+      if (currentSyncUser && currentSyncUser.uid === user.uid && syncActive) return;
+      currentSyncUser = user;
+      clearSyncError();
+      setSyncStatus('connecting');
+      startCloudSync(user);
+    }
+
+    async function initCloudSync() {
+      updateSyncUi();
+      setupSyncEvents();
+      try {
+        const sdk = await loadFirebaseSdk();
+        sdk.authMod.onAuthStateChanged(sdk.auth, (user) => { void handleAuthorizedUser(user); });
+        sdk.authMod.getRedirectResult(sdk.auth).catch(error => {
+          if (error && error.code && error.code !== 'auth/no-auth-event') console.warn('redirect sign-in result error', error);
+        });
+      } catch (error) {
+        console.warn('Firebase SDK unavailable; staying local-only', error);
+      }
+    }
+
+    function setupSyncEvents() {
+      document.getElementById('btn-sync-login')?.addEventListener('click', () => { void startGoogleSyncLogin(); });
+      document.getElementById('btn-sync-logout')?.addEventListener('click', () => { void signOutCloudSync(); });
+      document.getElementById('btn-sync-now')?.addEventListener('click', () => { void manualCloudSync(); });
+      document.getElementById('btn-sync-error-close')?.addEventListener('click', clearSyncError);
+    }
+
+    async function startGoogleSyncLogin() {
+      try {
+        clearSyncError();
+        setSyncStatus('connecting');
+        const sdk = await loadFirebaseSdk();
+        const provider = new sdk.authMod.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: 'select_account' });
+        await sdk.authMod.signInWithPopup(sdk.auth, provider);
+      } catch (error) {
+        const code = error?.code || '';
+        if (code === 'auth/popup-blocked' || code === 'auth/operation-not-supported-in-this-environment') {
+          try {
+            const sdk = await loadFirebaseSdk();
+            const provider = new sdk.authMod.GoogleAuthProvider();
+            provider.setCustomParameters({ prompt: 'select_account' });
+            await sdk.authMod.signInWithRedirect(sdk.auth, provider);
+            return;
+          } catch (redirectError) {
+            console.warn('redirect sign-in failed', redirectError);
+          }
+        }
+        if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+          setSyncStatus(currentSyncUser ? 'synced' : 'signed_out');
+          return;
+        }
+        console.warn('Google sign-in failed', error);
+        setSyncStatus(currentSyncUser ? 'error' : 'signed_out');
+        showSyncError('Google 로그인에 실패했어요. 인터넷 연결을 확인하고 다시 시도해 주세요.' + (code ? ` (${code})` : ''));
+      }
+    }
+
+    async function signOutCloudSync() {
+      try {
+        if (fbSdk) await fbSdk.authMod.signOut(fbSdk.auth);
+      } catch (error) {
+        console.warn('sign-out failed', error);
+      }
+      handleSignedOutState();
+      showToast('Google 동기화에서 로그아웃했어요. 데이터는 이 기기에 그대로 남아 있어요.', 'info');
+    }
+
+    function getStateDocRef() {
+      const { fsMod, db } = fbSdk;
+      return fsMod.doc(db, ...SYNC_STATE_DOC_PATH);
+    }
+
+    function getCapturesColRef() {
+      const { fsMod, db } = fbSdk;
+      return fsMod.collection(db, ...SYNC_STATE_DOC_PATH, 'captures');
+    }
+
+    function getCaptureDocRef(captureId) {
+      const { fsMod, db } = fbSdk;
+      return fsMod.doc(db, ...SYNC_STATE_DOC_PATH, 'captures', captureId);
+    }
+
+    function startCloudSync(user) {
+      detachCloudListeners();
+      syncActive = true;
+      syncBootstrapped = false;
+      lastAppliedRemoteKey = '';
+      remoteCaptureIds = null;
+      remoteCaptureDocs = new Map();
+      const sdk = fbSdk;
+      const stateUnsub = sdk.fsMod.onSnapshot(getStateDocRef(), (snap) => {
+        void handleRemoteStateSnapshot(snap, user);
+      }, (error) => handleCloudSyncError(error));
+      syncUnsubscribers.push(stateUnsub);
+      const capsUnsub = sdk.fsMod.onSnapshot(getCapturesColRef(), (snap) => {
+        void handleRemoteCapturesSnapshot(snap);
+      }, (error) => handleCloudSyncError(error));
+      syncUnsubscribers.push(capsUnsub);
+    }
+
+    function handleCloudSyncError(error) {
+      console.warn('Cloud sync error', error);
+      const code = error?.code || '';
+      if (code === 'permission-denied') {
+        showSyncError('이 계정에는 업무 허브 동기화 권한이 없습니다. 허용된 Google 계정(dowie0348@gmail.com · courseofbin@gmail.com)인지 확인해 주세요.');
+      } else if (code === 'unavailable') {
+        showSyncError('지금은 오프라인 상태예요. 연결되면 자동으로 동기화를 다시 시도합니다.');
+      } else {
+        showSyncError('동기화 중 문제가 생겼어요. 잠시 후 ‘지금 동기화’를 눌러 다시 시도해 주세요.');
+      }
+      setSyncStatus('error');
+    }
+
+    function ensureYearShape(yearState) {
+      if (!yearState || typeof yearState !== 'object') return;
+      const base = createYear2026Data();
+      yearState.meta = yearState.meta || base.meta;
+      if (!Array.isArray(yearState.timetable)) yearState.timetable = base.timetable;
+      ['todos', 'captures', 'observations', 'students', 'yearlyEvents', 'meetings', 'budgetCategories', 'transactions'].forEach(key => {
+        if (!Array.isArray(yearState[key])) yearState[key] = key === 'timetable' ? base.timetable : (base[key] || []);
+      });
+      ['journalEntries', 'weeklyPlans', 'assessmentRecords'].forEach(key => {
+        if (!yearState[key] || typeof yearState[key] !== 'object' || Array.isArray(yearState[key])) yearState[key] = {};
+      });
+      if (!Array.isArray(yearState.infoTasks)) yearState.infoTasks = base.infoTasks;
+      if (!Array.isArray(yearState.assessmentItems)) yearState.assessmentItems = base.assessmentItems;
+    }
+
+    function hasPendingCaptureUploads() {
+      if (!remoteCaptureIds) return false;
+      for (const yearState of Object.values(rootState.years || {})) {
+        for (const cap of (yearState.captures || [])) {
+          if (cap.hasImage && !remoteCaptureIds.has(cap.id)) return true;
+        }
+      }
+      return false;
+    }
+
+    function maybeSetSyncedStatus() {
+      if (!syncActive || !currentSyncUser) return;
+      if (pushDebounceTimer || pendingCloudPush || captureUploadInFlight.size > 0 || hasPendingCaptureUploads()) return;
+      if (syncStatus !== 'error') setSyncStatus('synced');
+    }
+
+    async function handleRemoteStateSnapshot(snap, user) {
+      if (!syncActive || !currentSyncUser || currentSyncUser.uid !== user.uid) return;
+      const remote = snap.data();
+      if (!snap.exists() || !remote || typeof remote.payload !== 'string') {
+        if (!syncBootstrapped) {
+          syncBootstrapped = true;
+          await pushLocalStateToCloud({ force: true });
+          await flushLocalCaptureUploads();
+        }
+        return;
+      }
+      const remoteUpdatedAt = Number(remote.updatedAt) || 0;
+      const remoteClientId = String(remote.clientId || '');
+      if (remoteClientId === syncClientId) {
+        if (!snap.metadata?.hasPendingWrites) setSyncStatus('synced');
+        return;
+      }
+      const remoteKey = `${remoteUpdatedAt}|${remoteClientId}`;
+      if (!syncBootstrapped) {
+        syncBootstrapped = true;
+        if (localChangeAt > remoteUpdatedAt) {
+          await pushLocalStateToCloud({ force: true });
+          return;
+        }
+        applyRemoteStateToLocal(remote, remoteKey, remoteUpdatedAt);
+        setSyncStatus('synced');
+        return;
+      }
+      if (remoteKey === lastAppliedRemoteKey) {
+        setSyncStatus('synced');
+        return;
+      }
+      applyRemoteStateToLocal(remote, remoteKey, remoteUpdatedAt);
+      setSyncStatus('synced');
+    }
+
+    function applyRemoteStateToLocal(remoteDoc, remoteKey, remoteUpdatedAt) {
+      let incoming = null;
+      try { incoming = JSON.parse(remoteDoc.payload); } catch (error) { console.warn('remote state parse failed', error); return; }
+      if (!incoming || typeof incoming !== 'object' || !incoming.years || typeof incoming.years !== 'object') return;
+      if (Object.keys(incoming.years).length === 0) return;
+      if (!incoming.activeYear || !incoming.years[incoming.activeYear]) incoming.activeYear = Object.keys(incoming.years)[0];
+      Object.values(incoming.years).forEach(ensureYearShape);
+      isApplyingRemote = true;
+      try {
+        rootState = incoming;
+        state = rootState.years[rootState.activeYear];
+        persistLocalChangeAt(remoteUpdatedAt || localChangeAt);
+        saveState();
+        lastAppliedRemoteKey = remoteKey;
+        renderAll();
+      } finally {
+        isApplyingRemote = false;
+      }
+      void hydrateRemoteCapturesToLocal();
+      maybeSetSyncedStatus();
+    }
+
+    function scheduleCloudStatePush() {
+      if (!syncActive || !currentSyncUser || isApplyingRemote) return;
+      pendingCloudPush = true;
+      setSyncStatus('syncing');
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = setTimeout(() => {
+        pushDebounceTimer = null;
+        void pushLocalStateToCloud();
+      }, 600);
+    }
+
+    function buildCloudStatePayload() {
+      const payload = JSON.parse(JSON.stringify(rootState));
+      for (const yearState of Object.values(payload.years || {})) {
+        if (!Array.isArray(yearState.captures)) continue;
+        yearState.captures.forEach(cap => { if (cap && cap.imageDataUrl) delete cap.imageDataUrl; });
+      }
+      return payload;
+    }
+
+    async function pushLocalStateToCloud({ force = false } = {}) {
+      if (!syncActive || !currentSyncUser || !fbSdk || isApplyingRemote) return false;
+      clearTimeout(pushDebounceTimer);
+      pushDebounceTimer = null;
+      const ts = localChangeAt || Date.now();
+      if (!localChangeAt) persistLocalChangeAt(ts);
+      let payloadJson = '';
+      try { payloadJson = JSON.stringify(buildCloudStatePayload()); } catch (error) { console.warn('state serialize failed', error); return false; }
+      if (payloadJson.length > SYNC_MAX_STATE_PAYLOAD) {
+        showSyncError('업무 데이터가 Firestore 문서 한도(1MB)에 가까워 동기화하지 못했어요. 상단의 JSON 백업 후 오래된 기록을 정리해 주세요.');
+        setSyncStatus('error');
+        return false;
+      }
+      setSyncStatus('syncing');
+      try {
+        await fbSdk.fsMod.setDoc(getStateDocRef(), {
+          schema: 1,
+          app: 'work-log',
+          payload: payloadJson,
+          updatedAt: ts,
+          updatedBy: currentSyncUser.email || '',
+          clientId: syncClientId
+        });
+        pendingCloudPush = false;
+        if (!hasPendingCaptureUploads() && captureUploadInFlight.size === 0) setSyncStatus('synced');
+        void flushLocalCaptureUploads();
+        return true;
+      } catch (error) {
+        console.warn('cloud state push failed', error);
+        pendingCloudPush = true;
+        handleCloudSyncError(error);
+        return false;
+      }
+    }
+
+    async function manualCloudSync() {
+      if (!currentSyncUser) return;
+      clearSyncError();
+      setSyncStatus('syncing');
+      const ok = await pushLocalStateToCloud({ force: true });
+      if (ok) {
+        await flushLocalCaptureUploads();
+        maybeSetSyncedStatus();
+        if (syncStatus !== 'error') showToast('Google 계정으로 지금 동기화했어요.', 'success');
+      }
+    }
+
+    function findCaptureById(captureId) {
+      for (const yearState of Object.values(rootState.years || {})) {
+        const found = (yearState.captures || []).find(cap => cap.id === captureId);
+        if (found) return found;
+      }
+      return null;
+    }
+
+    function removeCaptureFromRootState(captureId) {
+      let removed = false;
+      for (const yearState of Object.values(rootState.years || {})) {
+        if (Array.isArray(yearState.captures) && yearState.captures.some(cap => cap.id === captureId)) {
+          yearState.captures = yearState.captures.filter(cap => cap.id !== captureId);
+          removed = true;
+        }
+        if (Array.isArray(yearState.todos)) yearState.todos.forEach(todo => { if (todo.captureId === captureId) todo.captureId = null; });
+      }
+      return removed;
+    }
+
+    async function makeCloudCaptureDataUrl(source) {
+      let blob = source;
+      if (typeof source === 'string') blob = await (await fetch(source)).blob();
+      const image = new Image();
+      const objectUrl = URL.createObjectURL(blob);
+      try {
+        image.src = objectUrl;
+        await image.decode();
+        const naturalWidth = Math.max(1, image.naturalWidth);
+        const naturalHeight = Math.max(1, image.naturalHeight);
+        const widths = [1400, 1200, 1000, 850, 700, 560];
+        const qualities = [0.80, 0.72, 0.64, 0.56, 0.48, 0.40, 0.32, 0.24];
+        let last = null;
+        for (const maxWidth of widths) {
+          const scale = Math.min(1, maxWidth / naturalWidth);
+          const width = Math.max(1, Math.round(naturalWidth * scale));
+          const height = Math.max(1, Math.round(naturalHeight * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const context = canvas.getContext('2d');
+          context.fillStyle = '#fff';
+          context.fillRect(0, 0, width, height);
+          context.drawImage(image, 0, 0, width, height);
+          for (const quality of qualities) {
+            const dataUrl = canvas.toDataURL('image/jpeg', quality);
+            last = { dataUrl, width, height, quality };
+            if (dataUrl.length <= SYNC_MAX_CAPTURE_DATA_URL) return last;
+          }
+        }
+        return last;
+      } finally {
+        URL.revokeObjectURL(objectUrl);
+      }
+    }
+
+    function queueCloudCaptureUpload(captureId) {
+      if (!syncActive || !currentSyncUser) return;
+      setSyncStatus('syncing');
+      void uploadLocalCaptureToCloud(captureId);
+    }
+
+    async function uploadLocalCaptureToCloud(captureId) {
+      if (!syncActive || !currentSyncUser || !fbSdk) return false;
+      if (captureUploadInFlight.has(captureId)) return false;
+      if (remoteCaptureIds && remoteCaptureIds.has(captureId)) return true;
+      const cap = findCaptureById(captureId);
+      if (!cap || !cap.hasImage) return false;
+      captureUploadInFlight.add(captureId);
+      setSyncStatus('syncing');
+      try {
+        let record = null;
+        try { record = await captureImageGet(captureId); } catch (error) { /* ignore */ }
+        const source = record?.blob || cap.imageDataUrl || null;
+        if (!source) return false;
+        const compressed = await makeCloudCaptureDataUrl(source);
+        if (!compressed || !compressed.dataUrl) return false;
+        await fbSdk.fsMod.setDoc(getCaptureDocRef(captureId), {
+          id: captureId,
+          title: cap.title || '메신저 캡처',
+          createdAt: cap.createdAt || '',
+          dataUrl: compressed.dataUrl,
+          width: compressed.width,
+          height: compressed.height,
+          mime: 'image/jpeg',
+          updatedAt: Date.now(),
+          updatedBy: currentSyncUser.email || '',
+          clientId: syncClientId
+        });
+        if (remoteCaptureIds) remoteCaptureIds.add(captureId);
+        return true;
+      } catch (error) {
+        console.warn('capture cloud upload failed', captureId, error);
+        handleCloudSyncError(error);
+        return false;
+      } finally {
+        captureUploadInFlight.delete(captureId);
+        maybeSetSyncedStatus();
+      }
+    }
+
+    async function flushLocalCaptureUploads() {
+      if (!syncActive || !currentSyncUser) return;
+      const ids = [];
+      for (const yearState of Object.values(rootState.years || {})) {
+        for (const cap of (yearState.captures || [])) {
+          if (!cap.hasImage) continue;
+          if (remoteCaptureIds && remoteCaptureIds.has(cap.id)) continue;
+          if (!ids.includes(cap.id)) ids.push(cap.id);
+        }
+      }
+      for (const id of ids) await uploadLocalCaptureToCloud(id);
+      maybeSetSyncedStatus();
+    }
+
+    async function handleRemoteCapturesSnapshot(snap) {
+      if (!syncActive) return;
+      const ids = new Set();
+      const docs = new Map();
+      snap.forEach(docSnap => { ids.add(docSnap.id); docs.set(docSnap.id, docSnap.data()); });
+      const isFirst = remoteCaptureIds === null;
+      const previous = remoteCaptureIds || new Set();
+      remoteCaptureIds = ids;
+      remoteCaptureDocs = docs;
+
+      if (isFirst) {
+        await flushLocalCaptureUploads();
+        await hydrateRemoteCapturesToLocal();
+        maybeSetSyncedStatus();
+        return;
+      }
+
+      const removedIds = Array.from(previous).filter(id => !ids.has(id));
+      let localStateChanged = false;
+      for (const id of removedIds) {
+        if (removeCaptureFromRootState(id)) localStateChanged = true;
+        try { await captureImageDelete(id); } catch (error) { /* ignore */ }
+        revokeCaptureThumb(id);
+      }
+      if (localStateChanged) {
+        isApplyingRemote = true;
+        try {
+          saveState();
+          renderCaptures();
+          renderTodos();
+        } finally {
+          isApplyingRemote = false;
+        }
+      }
+      await hydrateRemoteCapturesToLocal();
+      maybeSetSyncedStatus();
+    }
+
+    async function hydrateRemoteCapturesToLocal() {
+      if (!syncActive) return;
+      const neededIds = [];
+      for (const yearState of Object.values(rootState.years || {})) {
+        for (const cap of (yearState.captures || [])) {
+          if (cap.hasImage && !neededIds.includes(cap.id)) neededIds.push(cap.id);
+        }
+      }
+      let hydratedAny = false;
+      for (const id of neededIds) {
+        try {
+          const existing = await captureImageGet(id);
+          if (existing && existing.blob) continue;
+          let docData = remoteCaptureDocs.get(id);
+          if (!docData && fbSdk) {
+            try {
+              const snap = await fbSdk.fsMod.getDoc(getCaptureDocRef(id));
+              if (snap.exists()) { docData = snap.data(); remoteCaptureDocs.set(id, docData); }
+            } catch (error) { /* ignore */ }
+          }
+          if (!docData || typeof docData.dataUrl !== 'string') continue;
+          const blob = await (await fetch(docData.dataUrl)).blob();
+          const record = await makeCaptureImageRecord(id, blob, { width: docData.width, height: docData.height, name: `${docData.title || 'capture'}.jpg`, type: 'image/jpeg' });
+          await captureImagePut(record);
+          hydratedAny = true;
+        } catch (error) {
+          console.warn('cloud capture hydrate failed', id, error);
+        }
+      }
+      if (hydratedAny) {
+        renderCaptures();
+        renderTodos();
+      }
     }
 
     function renderAll() {
@@ -3377,6 +4048,7 @@
       loadState();
       setupEvents();
       renderAll();
+      void initCloudSync();
     });
   </script>
 </body>

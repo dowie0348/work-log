@@ -1,0 +1,49 @@
+// 업무 허브(work-log) Firestore 보안 규칙 사본
+// Firebase 콘솔 > Firestore > 규칙에 게시된 내용(2026-12-28)과 같습니다.
+// 이 파일은 문서용이며 GitHub Pages 정적 파일로만 제공됩니다(규칙은 콘솔에서 게시).
+//
+// 설계 요약
+//  - students / settings: 리코더 급수 도전 앱의 기존 규칙 그대로 유지
+//  - workLogHub/{ownerKey} 및 captures/{captureId}: 이메일 인증된 허용 Google 계정 2개만 읽기/쓰기
+//    (dowie0348@gmail.com, courseofbin@gmail.com) — 그 외에는 모두 거부
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /students/{sid} {
+      allow read: if true;
+      allow create: if request.resource.data.keys().hasAll(['id','name','emoji','color','level','order'])
+        && request.resource.data.keys().hasOnly(['id','name','emoji','color','level','order'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 10
+        && request.resource.data.level is int
+        && request.resource.data.level >= 1 && request.resource.data.level <= 14;
+      allow update: if request.resource.data.diff(resource.data).affectedKeys().hasOnly(['level'])
+        && request.resource.data.level is int
+        && (request.resource.data.level == resource.data.level + 1
+            || request.resource.data.level == 1);
+      allow delete: if false;
+    }
+    match /settings/config {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasOnly(['masterKeyHash'])
+        && request.resource.data.masterKeyHash is string
+        && request.resource.data.masterKeyHash.size() == 64;
+    }
+    match /settings/advLevels {
+      allow read: if true;
+      allow write: if request.resource.data.keys().hasOnly(['adv_pro','adv_master','adv_champ','adv_god']);
+    }
+
+    function isWorkLogHubUser() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email in ['dowie0348@gmail.com', 'courseofbin@gmail.com'];
+    }
+    match /workLogHub/{ownerKey} {
+      allow read, write: if isWorkLogHubUser();
+      match /captures/{captureId} {
+        allow read, write: if isWorkLogHubUser();
+      }
+    }
+  }
+}
